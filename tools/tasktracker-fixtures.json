@@ -37,55 +37,32 @@
     "blockedBy": []
   },
   "tasks": [
-    { "id": 1, "rank": 1, "title": "Sketch the new homepage hero", "status": "InProgress", "priority": 8, "groupIds": [1], "milestoneId": 1, "tags": ["design"], "dueDate": "{{today+2}}T17:00:00", "subtaskCount": 4, "subtasksDone": 2 },
-    { "id": 2, "rank": 2, "title": "Write copy for the about section", "status": "ToDo", "priority": 6, "groupIds": [1], "milestoneId": 1, "tags": ["writing"], "dueDate": "{{today+4}}T12:00:00" },
-    { "id": 3, "rank": 3, "title": "Pick a colour palette", "status": "Done", "priority": 5, "groupIds": [1], "milestoneId": 1, "tags": ["design"], "completedAt": "{{today-3}}T15:20:00", "completionCount": 1 },
-    { "id": 4, "rank": 4, "title": "Compress the project screenshots", "status": "InReview", "priority": 4, "groupIds": [1], "milestoneId": 1, "tags": ["images"] },
-    { "id": 5, "rank": 5, "title": "Set up the contact form", "status": "Backlog", "priority": 3, "groupIds": [1], "tags": ["code"] },
-    { "id": 6, "rank": 6, "title": "Test the site on a phone", "status": "ToDo", "priority": 7, "groupIds": [1], "milestoneId": 1, "dueDate": "{{today+5}}T10:00:00", "blocked": true, "blockedBy": [1] },
-    { "id": 7, "rank": 7, "title": "Plant the tomato seedlings", "status": "ToDo", "priority": 6, "groupIds": [2], "tags": ["outside"], "scheduledDate": "{{today+1}}T09:00:00" },
-    { "id": 8, "rank": 8, "title": "Build a raised bed", "status": "InProgress", "priority": 5, "groupIds": [2], "progress": 3, "progressTarget": 4, "progressUnit": "planks", "progressPercent": 75 },
-    { "id": 9, "rank": 9, "title": "Order compost", "status": "Waiting", "groupIds": [2], "waitingOn": "Garden centre delivery", "followUpDate": "{{today+2}}T00:00:00" },
-    { "id": 10, "rank": 10, "title": "Water the herbs", "status": "ToDo", "groupIds": [2], "recurrence": "FREQ=DAILY", "dueDate": "{{today}}T19:00:00", "completionCount": 12 },
-    { "id": 11, "rank": 11, "title": "Spanish lesson 14: past tense", "status": "InProgress", "priority": 6, "groupIds": [3], "tags": ["study"], "dueDate": "{{today+1}}T20:00:00", "progress": 9, "progressTarget": 20, "progressUnit": "exercises", "progressPercent": 45 },
-    { "id": 12, "rank": 12, "title": "Watch a film without subtitles", "status": "Backlog", "groupIds": [3], "tags": ["fun"] },
-    { "id": 13, "rank": 13, "title": "Book the speaking exam", "status": "ToDo", "priority": 9, "groupIds": [3], "milestoneId": 2, "dueDate": "{{today-1}}T12:00:00" },
-    { "id": 14, "rank": 14, "title": "Flashcards: 50 new words", "status": "Done", "groupIds": [3], "tags": ["study"], "completedAt": "{{today-1}}T21:00:00", "completionCount": 1 },
-    { "id": 15, "rank": 15, "title": "Replace the bike chain", "status": "Waiting", "priority": 4, "groupIds": [4], "waitingOn": "Parts in the post", "followUpDate": "{{today+3}}T00:00:00" },
-    { "id": 16, "rank": 16, "title": "Plan the weekend ride", "status": "ToDo", "groupIds": [4], "tags": ["outside"], "scheduledDate": "{{today+3}}T08:00:00", "location": "Lakeside loop" },
-    { "id": 17, "rank": 17, "title": "Pump the tyres", "status": "Done", "groupIds": [4], "completedAt": "{{today-2}}T10:00:00", "completionCount": 1 },
-    { "id": 18, "rank": 18, "title": "Renew the library card", "status": "ToDo", "priority": 3, "groupIds": [5], "dueDate": "{{today+6}}T17:00:00" },
-    { "id": 19, "rank": 19, "title": "Sort out the hall cupboard", "status": "Backlog", "groupIds": [5], "tags": ["home"] },
-    { "id": 20, "rank": 20, "title": "Fix the dripping tap", "status": "InProgress", "priority": 7, "groupIds": [5], "tags": ["home"], "dueDate": "{{today}}T18:00:00" },
-    { "id": 21, "rank": 21, "title": "Send the birthday card to Alex", "status": "InReview", "groupIds": [5], "dueDate": "{{today+2}}T09:00:00", "assignee": "Sam" },
-    { "id": 22, "rank": 22, "title": "Draft the newsletter", "status": "Backlog", "priority": 2, "groupIds": [1], "tags": ["writing"] },
-    { "id": 23, "rank": 23, "title": "Hear back about the allotment plot", "status": "Waiting", "groupIds": [2], "waitingOn": "Allotment society", "followUpDate": "{{today+5}}T00:00:00" },
-    { "id": 24, "rank": 24, "title": "Review the logo drafts", "status": "InReview", "priority": 6, "groupIds": [1], "milestoneId": 1, "tags": ["design"], "dueDate": "{{today+3}}T15:00:00" },
-    { "id": 25, "rank": 25, "title": "Practise ordering at a café", "status": "InReview", "groupIds": [3], "tags": ["study"] },
-    { "id": 26, "rank": 26, "title": "Clean and oil the gears", "status": "InProgress", "priority": 4, "groupIds": [4], "dueDate": "{{today+1}}T18:00:00" },
-    { "id": 27, "rank": 27, "title": "Book a dentist appointment", "status": "Waiting", "priority": 5, "groupIds": [5], "waitingOn": "Call back from the practice", "followUpDate": "{{today+1}}T00:00:00" }
+    {"id": 1, "rank": 1, "title": "Sketch the homepage", "status": "InProgress", "groupIds": [1], "dueDate": "{{today+2}}T17:00:00", "priority": 8, "subtaskCount": 3, "subtasksDone": 2},
+    {"id": 2, "rank": 2, "title": "Water the herbs", "status": "ToDo", "groupIds": [2], "dueDate": "{{today}}T19:00:00"},
+    {"id": 3, "rank": 3, "title": "Fix the tap", "status": "InProgress", "groupIds": [5], "dueDate": "{{today}}T18:00:00"},
+    {"id": 4, "rank": 4, "title": "Spanish lesson", "status": "InProgress", "groupIds": [3], "dueDate": "{{today+1}}T20:00:00", "progress": 9, "progressTarget": 20, "progressUnit": "exercises", "progressPercent": 45},
+    {"id": 5, "rank": 5, "title": "Plan the ride", "status": "ToDo", "groupIds": [4], "scheduledDate": "{{today+1}}T08:00:00"},
+    {"id": 6, "rank": 6, "title": "Order compost", "status": "Waiting", "groupIds": [2], "waitingOn": "Garden centre", "followUpDate": "{{today+2}}T00:00:00"},
+    {"id": 7, "rank": 7, "title": "Renew library card", "status": "ToDo", "groupIds": [5], "dueDate": "{{today+5}}T17:00:00"},
+    {"id": 8, "rank": 8, "title": "Replace bike chain", "status": "Waiting", "groupIds": [4], "waitingOn": "Parts in the post", "followUpDate": "{{today+4}}T00:00:00"},
+    {"id": 9, "rank": 9, "title": "Book the dentist", "status": "Waiting", "groupIds": [5], "waitingOn": "a call back", "followUpDate": "{{today+5}}T00:00:00"},
+    {"id": 10, "rank": 10, "title": "Read a garden book", "status": "Backlog", "groupIds": [2], "progress": 132, "progressTarget": 240, "progressUnit": "pages", "progressPercent": 55},
+    {"id": 11, "rank": 11, "title": "Ride 80 km", "status": "Backlog", "groupIds": [4], "progress": 54, "progressTarget": 80, "progressUnit": "km", "progressPercent": 67.5},
+    {"id": 101, "rank": 101, "title": "Collect examples", "status": "Done", "groupIds": [1], "parentId": 1, "completedAt": "{{today-2}}T16:00:00"},
+    {"id": 102, "rank": 102, "title": "Draw rough layouts", "status": "Done", "groupIds": [1], "parentId": 1, "completedAt": "{{today-1}}T16:00:00"},
+    {"id": 103, "rank": 103, "title": "Try the colours", "status": "Backlog", "groupIds": [1], "parentId": 1}
   ],
   "routes": {
     "GET /api/Groups": [
-      { "id": 1, "name": "Portfolio site", "description": "A new home on the web", "color": "#7c3aed", "archived": false, "links": [], "taskCount": 7, "totalTaskCount": 7, "activeMilestoneId": 1, "lastReachedMilestoneId": null, "version": "00000000000007D1", "parentId": null, "shared": null },
-      { "id": 2, "name": "Garden", "description": null, "color": "#16a34a", "archived": false, "links": [], "taskCount": 4, "totalTaskCount": 4, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D2", "parentId": null, "shared": null },
-      { "id": 3, "name": "Learning Spanish", "description": null, "color": "#ea580c", "archived": false, "links": [], "taskCount": 4, "totalTaskCount": 4, "activeMilestoneId": 2, "lastReachedMilestoneId": null, "version": "00000000000007D3", "parentId": null, "shared": null },
-      { "id": 4, "name": "Bike", "description": null, "color": "#0284c7", "archived": false, "links": [], "taskCount": 3, "totalTaskCount": 3, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D4", "parentId": null, "shared": null },
-      { "id": 5, "name": "Home", "description": null, "color": "#db2777", "archived": false, "links": [], "taskCount": 4, "totalTaskCount": 4, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D5", "parentId": null, "shared": null }
+      {"id": 1, "name": "Portfolio site", "description": null, "color": "#7c3aed", "archived": false, "links": [], "taskCount": 4, "totalTaskCount": 4, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D1", "parentId": null},
+      {"id": 2, "name": "Garden", "description": null, "color": "#16a34a", "archived": false, "links": [], "taskCount": 3, "totalTaskCount": 3, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D2", "parentId": null},
+      {"id": 3, "name": "Learning Spanish", "description": null, "color": "#ea580c", "archived": false, "links": [], "taskCount": 1, "totalTaskCount": 1, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D3", "parentId": null},
+      {"id": 4, "name": "Bike", "description": null, "color": "#0284c7", "archived": false, "links": [], "taskCount": 3, "totalTaskCount": 3, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D4", "parentId": null},
+      {"id": 5, "name": "Home", "description": null, "color": "#db2777", "archived": false, "links": [], "taskCount": 3, "totalTaskCount": 3, "activeMilestoneId": null, "lastReachedMilestoneId": null, "version": "00000000000007D5", "parentId": null}
     ],
-    "GET /api/Milestones": [
-      { "id": 1, "name": "Site launch", "kind": "Release", "description": null, "targetDate": "{{today+10}}T00:00:00", "status": "Active", "reachedAt": null, "groupId": 1, "progressOverride": null, "targetSetAt": "{{today-20}}T09:00:00", "done": 1, "open": 4, "cancelled": 0, "openBesideFinish": 4, "addedSinceTarget": 1, "completedLast14Days": 1, "forecastDate": "{{today+9}}T00:00:00", "version": "00000000000007E1", "finishTaskId": null, "finishTaskTitle": null },
-      { "id": 2, "name": "Spanish B1 exam", "kind": "Event", "description": null, "targetDate": "{{today+30}}T00:00:00", "status": "Active", "reachedAt": null, "groupId": 3, "progressOverride": null, "targetSetAt": "{{today-40}}T09:00:00", "done": 0, "open": 1, "cancelled": 0, "openBesideFinish": 1, "addedSinceTarget": 0, "completedLast14Days": 0, "forecastDate": null, "version": "00000000000007E2", "finishTaskId": null, "finishTaskTitle": null }
-    ],
-    "GET /api/Tags": [
-      { "tag": "design", "count": 2 },
-      { "tag": "home", "count": 2 },
-      { "tag": "outside", "count": 2 },
-      { "tag": "study", "count": 2 },
-      { "tag": "writing", "count": 2 },
-      { "tag": "code", "count": 1 },
-      { "tag": "fun", "count": 1 },
-      { "tag": "images", "count": 1 }
-    ]
+    "GET /api/Milestones": [],
+    "GET /api/Tags": [],
+    "GET /api/tasks/1/notes": {"total": 2, "items": [{"id": 1, "taskId": 1, "kind": "Feedback", "body": "The button could stand out more.", "createdAt": "{{today-1}}T11:25:00"}, {"id": 2, "taskId": 1, "kind": "Decision", "body": "Going with the wide layout.", "createdAt": "{{today-1}}T17:40:00"}]},
+    "GET /api/Tasks/1/completions": {"total": 0, "items": []}
   }
 }

@@ -29,7 +29,7 @@ test('address is readable without an email program', () => {
 })
 
 test('private projects link nowhere', () => {
-    for (const slug of ['tasktracker', 'project-b', 'marik'])
+    for (const slug of ['project-b', 'marik'])
         expect(projects.find(p => p.slug === slug)!.links).toEqual([])
 })
 

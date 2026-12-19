@@ -46,7 +46,7 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 | Project | What it is | Shown with | Links on the page |
 |---|---|---|---|
 | Hermidata | Browser extension for Chrome and Firefox | Pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
-| TaskTracker | Web and Android app | Pictures | None, it is private |
+| TaskTracker | Self-hosted web and Android app | Pictures | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
 | Gatch Tower | Story game | Drawing of a tower | [GitHub](https://github.com/BeetleBeast/Gatch_Tower) |
 | Project B (working title) | Top-down shooter | Drawing of rooms under a sight cone | None, it is private |
 | Marik | Exploration game | Drawing of a cave | None, it is private |
@@ -75,9 +75,16 @@ npm run dev
 | `npm run typecheck` | Check the types |
 | `npm run build` | Check the types and build the page into `dist/` |
 | `npm run preview` | Serve the built page from `dist/` |
-| `npm run shots -- tasktracker <url>` | Retake the TaskTracker screenshots from a running copy of it |
+| `npm run shots -- tasktracker <web url> <phone url>` | Retake the TaskTracker pictures from a running copy of it |
 
-`npm run shots` uses the installed Microsoft Edge. It writes `1.jpg` and `2.jpg` (1280×800) into `public/projects/tasktracker/`, replacing what is there. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+`npm run shots` uses the installed Microsoft Edge. It writes four slides (1280×800) into `public/projects/tasktracker/`, replacing what is there; their headlines are in `tools/screenshots.mjs`. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+
+The two addresses are dev servers started in TaskTracker's `TaskTracker.Web` folder (the API is not needed), here in PowerShell, each in its own terminal:
+
+```powershell
+npm run dev                                                                  # web: http://127.0.0.1:5173/
+$env:VITE_API_BASE = 'http://127.0.0.1:5198'; npx vite --mode phone --port 5198   # phone: http://127.0.0.1:5198/
+```
 
 ## Change what the page says
 
