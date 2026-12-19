@@ -1,0 +1,887 @@
+:root {
+    color-scheme: dark;
+    --bg: #0a0c13;
+    --panel: #131724;
+    --line: #262b3d;
+    --text: #eef0f8;
+    --muted: #a7adc3;
+    --accent: #6f8cff;
+    /* Dividers inside a box. */
+    --hairline: #ffffff14;
+    /* Lines the sections and the start of the project row up on one left edge. */
+    --gutter: max(clamp(1.25rem, 5vw, 4rem), (100% - 72rem) / 2);
+    --space: clamp(4rem, 10vw, 8rem);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    /* The dialog hides the scrollbar; without this the page, and a pinned row, would shift sideways. */
+    scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", system-ui, sans-serif;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+h2 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+}
+
+h3 {
+    font-size: 1.35rem;
+}
+
+p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* Dot circle: fixed behind everything, never in the way of a click. */
+
+#dot-circle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100vh;
+    /* The large viewport: a phone's address bar coming and going does not resize it. */
+    height: 100lvh;
+    pointer-events: none;
+}
+
+/* Text stays readable where dots pass under it. */
+#opening,
+#about,
+#process,
+#questions,
+#projects > h2,
+#skills > h2,
+#contact {
+    text-shadow: 0 0 0.3em var(--bg), 0 0 1em var(--bg);
+}
+
+/* The button's dark text needs no halo. */
+.contact-button {
+    text-shadow: none;
+}
+
+/* Opening */
+
+#opening {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    min-height: 86vh;
+    min-height: 86svh;
+    padding: var(--space) var(--gutter);
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(2.75rem, 15vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.tagline {
+    text-wrap: balance;
+    max-width: 30ch;
+    color: var(--muted);
+    font-size: clamp(1.15rem, 0.9rem + 1.2vw, 1.75rem);
+    line-height: 1.4;
+}
+
+/* About me: text on the left, the circle beside it. */
+
+#about {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2rem);
+    padding: var(--space) var(--gutter);
+}
+
+.about-text {
+    max-width: 28ch;
+    font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+    font-size: clamp(1.5rem, 1rem + 1.75vw, 2.375rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+.about-more {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 58ch;
+    color: var(--muted);
+}
+
+.about-stack {
+    max-width: 40rem;
+    margin: clamp(1rem, 3vw, 2rem) 0 0;
+}
+
+.about-stack > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.about-stack dt {
+    font-weight: 700;
+}
+
+.about-stack dd {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Projects */
+
+#projects {
+    padding-block: var(--space);
+}
+
+#projects > h2 {
+    padding-inline: var(--gutter);
+    margin-bottom: 2rem;
+}
+
+.track {
+    /* Boxes measure their place from the row. */
+    position: relative;
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    /* The block padding keeps the focus ring from being cut off. */
+    padding: 0.75rem var(--gutter) 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+.card {
+    flex: 0 0 min(88%, 34rem);
+    scroll-snap-align: start;
+}
+
+.card-open {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.card-open:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+
+.card-shot {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--muted);
+}
+
+.card-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A game's drawn cover: the canvas is sized from its box, and draws itself at the screen's sharpness. */
+canvas.cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #0c0e16;
+}
+
+.card-shot canvas.cover {
+    height: 100%;
+}
+
+.card-label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--hairline);
+}
+
+.card-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.card-kind {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.card-name {
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.card-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+}
+
+.card-open:hover .card-arrow {
+    transform: translate(2px, -2px);
+}
+
+/* Wide screens with motion: the section stays put and the row is moved by the scroll (PinnedRowAnimation.ts). */
+
+[data-motion="full"] #projects {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    padding-block: 2rem;
+    /* The row runs off the right edge without widening the page. */
+    overflow-x: clip;
+}
+
+[data-motion="full"] .track {
+    overflow: visible;
+    scroll-snap-type: none;
+}
+
+/* Short windows get smaller boxes, so a whole box fits in the height. */
+[data-motion="full"] .card {
+    flex-basis: min(34rem, (100vh - 17rem) * 1.6);
+    /* Gives the pointer tilt of the box inside its depth. */
+    perspective: 900px;
+}
+
+.row-progress {
+    height: 3px;
+    margin: 0.5rem var(--gutter) 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--project-colours));
+    transform-origin: left center;
+}
+
+/* What I can do */
+
+#skills {
+    display: grid;
+    gap: 1.25rem;
+    padding: var(--space) var(--gutter);
+}
+
+#skills > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 0.75rem;
+}
+
+.skill {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+}
+
+.skill-text {
+    padding: 1.5rem 1.5rem 1.75rem;
+}
+
+.skill h3 {
+    margin-bottom: 0.6rem;
+}
+
+.skill p {
+    color: var(--muted);
+}
+
+/* One colour per skill, after the heading. */
+.skill:nth-of-type(2) {
+    --accent: #3ddc97;
+}
+
+.skill:nth-of-type(3) {
+    --accent: #ffb454;
+}
+
+.skill:nth-of-type(4) {
+    --accent: #ff5d73;
+}
+
+/* Two columns from 800 px: the scenes need the width. */
+@media (min-width: 800px) {
+    #skills {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/*
+ * Having a website made: one line down the left with a dot per step, level with its number.
+ * Drawn here as finished; ProcessAnimation starts it empty and draws it with the scroll.
+ */
+
+#process {
+    padding: var(--space) var(--gutter);
+}
+
+.steps {
+    --step-gap: clamp(3.5rem, 12vh, 7rem);
+    --number: clamp(3rem, 7vw, 5.5rem);
+    --dot: 0.875rem;
+    display: grid;
+    gap: var(--step-gap);
+    margin: clamp(2.5rem, 6vw, 4.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    position: relative;
+    padding-left: clamp(2.5rem, 6vw, 5rem);
+}
+
+.step-number {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+    font-size: var(--number);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.step-node {
+    position: absolute;
+    top: calc((var(--number) - var(--dot)) / 2);
+    left: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+}
+
+.step-dot {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* From just past this dot to just short of the next. */
+.step-line {
+    position: absolute;
+    top: calc((var(--number) + var(--dot)) / 2 + 0.375rem);
+    left: calc(var(--dot) / 2 - 1px);
+    width: 2px;
+    height: calc(100% + var(--step-gap) - var(--dot) - 0.75rem);
+    background: var(--line);
+}
+
+/* The last one has no dot to reach: it ends level with the words. */
+.step:last-child .step-line {
+    height: calc(100% - (var(--number) + var(--dot)) / 2 - 0.375rem);
+}
+
+.step-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left top;
+}
+
+.step h3 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.35rem, 1.1rem + 0.9vw, 2rem);
+}
+
+.step p {
+    max-width: 46ch;
+    color: var(--muted);
+}
+
+/* Not taking clients (ClosedSign.ts): a sign hangs over the steps, and they turn grey. */
+
+.sign {
+    width: min(100%, 24rem);
+    margin-top: 2rem;
+    transform-origin: 50% 0;
+}
+
+/* The nail, and a string from it to each upper corner of the board. */
+.sign-strings {
+    position: relative;
+    display: block;
+    height: 3.5rem;
+    margin-inline: 1.5rem;
+    background:
+        linear-gradient(to bottom right, transparent calc(50% - 1px), var(--muted) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+        linear-gradient(to top right, transparent calc(50% - 1px), var(--muted) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+}
+
+.sign-strings::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text);
+}
+
+.sign-board {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 3px double var(--muted);
+    border-radius: 10px;
+    background: var(--panel);
+    text-align: center;
+}
+
+.sign-board strong {
+    font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+.sign-board span {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sign {
+        animation: sway 2.8s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-2.5deg);
+    }
+
+    to {
+        transform: rotate(2.5deg);
+    }
+}
+
+#process:has(.sign) .steps {
+    --accent: #737a8f;
+}
+
+#process:has(.sign) :is(.step-number, h3) {
+    color: var(--muted);
+}
+
+/* Common questions: on wide screens in the right half, the circle to their left. */
+
+#questions {
+    padding: var(--space) var(--gutter);
+}
+
+.questions {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+.questions > div {
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.questions dt {
+    margin-bottom: 0.5rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.questions dd {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--muted);
+}
+
+@media (min-width: 800px) {
+    #questions > * {
+        width: min(100%, 36rem);
+        margin-left: auto;
+    }
+}
+
+/* Contact */
+
+#contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: var(--space) var(--gutter) calc(var(--space) / 2);
+    text-align: center;
+}
+
+.contact-line {
+    color: var(--muted);
+}
+
+.contact-button {
+    margin-top: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.contact-button:hover {
+    background: color-mix(in srgb, var(--accent) 80%, white);
+}
+
+.contact-address {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.contact-github {
+    margin-top: 3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+
+/* The changing word in the line under the name (OpeningAnimation.ts, RotatingTagline.ts). */
+
+.tagline-word {
+    display: inline-block;
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* In, held, then out just before the next word takes its place (RotatingTagline.ts). */
+    .tagline-word.is-first {
+        animation: word-out 0.35s ease-in var(--word-out-at) forwards;
+    }
+
+    .tagline-word.is-new {
+        animation:
+            word-in 0.65s ease-out,
+            word-out 0.35s ease-in var(--word-out-at) forwards;
+    }
+
+    .gallery-main.is-new {
+        animation: picture-in 0.35s ease-out;
+    }
+}
+
+@keyframes word-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.45em);
+        filter: blur(4px);
+    }
+}
+
+@keyframes word-out {
+    to {
+        opacity: 0;
+        transform: translateY(-0.45em);
+        filter: blur(4px);
+    }
+}
+
+@keyframes picture-in {
+    from {
+        opacity: 0.35;
+    }
+}
+
+/* Project dialog: pictures left, text right; one column when narrow. */
+
+#project-dialog {
+    width: min(68rem, calc(100% - 1.5rem));
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0f111a;
+    color: var(--text);
+}
+
+/* Focus starts on the popup itself; it needs no ring. */
+#project-dialog:focus {
+    outline: none;
+}
+
+#project-dialog::backdrop {
+    background: rgb(4 5 9 / 0.8);
+}
+
+.popup {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px;
+}
+
+.dialog-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: #9a9fb3;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.dialog-close:hover {
+    background: #ffffff0f;
+    color: #fff;
+}
+
+#project-dialog :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.gallery-frame {
+    overflow: hidden;
+    border-radius: 6px;
+    background: #07080d;
+}
+
+.gallery-main {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    color: var(--muted);
+}
+
+.thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.thumbs button {
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.thumbs button:hover {
+    opacity: 0.8;
+}
+
+/* Dimming would dim the keyboard's focus ring with it. */
+.thumbs button:focus-visible {
+    opacity: 1;
+}
+
+.thumbs button[aria-current="true"] {
+    opacity: 1;
+    outline: 1px solid var(--text);
+    outline-offset: 1px;
+}
+
+.thumbs img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    padding-top: 6px;
+}
+
+.info h2 {
+    padding-right: 2rem;
+    font-size: 30px;
+    font-weight: 650;
+}
+
+.info .kind {
+    margin: 2px 0 14px;
+    color: #8d92a6;
+    font-size: 13px;
+}
+
+.info .desc {
+    margin: 0 0 18px;
+    color: #c6c9d6;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.info h3 {
+    margin: 0 0 4px;
+    color: #8d92a6;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.features {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.features li {
+    padding: 7px 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.info .built {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+}
+
+.links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+.links a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.links .icon {
+    color: var(--accent);
+}
+
+@media (max-width: 799.98px) {
+    .popup {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 48px 16px 20px;
+    }
+
+    .info h2 {
+        padding-right: 0;
+        font-size: 26px;
+    }
+}

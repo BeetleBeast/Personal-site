@@ -1,0 +1,30 @@
+export type Slug = 'hermidata' | 'tasktracker' | 'gatch-tower' | 'project-b' | 'marik'
+
+export interface ProjectLink {
+    label: string
+    href: string
+}
+
+export interface ProjectImage {
+    /** Relative to the site root, without a leading slash. */
+    src: string
+    alt: string
+}
+
+/** A moving drawing shown in place of pictures: a tower, rooms under a sight cone, a cave. */
+export type CoverKind = 'tower' | 'sight' | 'cave'
+
+export interface Project {
+    slug: Slug
+    name: string
+    /** What it is, in a few words: shown under the name. */
+    kind: string
+    colour: string
+    blurb: string
+    features: string[]
+    builtWith: string[]
+    /** Shown on the box and in the popup instead of pictures; such a project lists no images. */
+    cover?: CoverKind
+    images: ProjectImage[]
+    links: ProjectLink[]
+}
