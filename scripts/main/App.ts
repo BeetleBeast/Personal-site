@@ -8,6 +8,7 @@ import { OpeningSection } from './ui/OpeningSection'
 import { ProcessSection } from './ui/ProcessSection'
 import { ProjectDialog } from './ui/ProjectDialog'
 import { ProjectsSection } from './ui/ProjectsSection'
+import { QuestionsSection } from './ui/QuestionsSection'
 import type { Section } from './ui/Section'
 import { SkillsSection } from './ui/SkillsSection'
 
@@ -60,10 +61,11 @@ export class App {
     protected sections(): Section[] {
         return [
             new OpeningSection(),
-            new AboutSection(),
             this.row,
             this.skills,
+            new AboutSection(),
             new ProcessSection(),
+            new QuestionsSection(),
             new ContactSection(),
         ]
     }

@@ -5,7 +5,7 @@ import { Animation } from './Animation'
 import { MotionRules, type CircleStop, type MotionMode } from './MotionRules'
 
 type Spot = Omit<CircleStop, 'at'>
-type Place = 'opening' | 'about' | 'projects' | 'rowStart' | 'rowEnd' | 'skills' | 'process' | 'processRead' | 'end'
+type Place = 'opening' | 'projects' | 'rowStart' | 'rowEnd' | 'skills' | 'about' | 'process' | 'processRead' | 'questions' | 'end'
 
 /**
  * The circle follows a path down the page, settling into a fitting spot behind each section.
@@ -23,9 +23,11 @@ export class CirclePathAnimation extends Animation {
             rowStart: { x: 0.78, y: 0.56, radius: 0.36 },
             rowEnd: { x: 0.22, y: 0.56, radius: 0.36 },
             skills: { x: 0.5, y: 0.52, radius: 0.48 },
-            // Beside the heading, clear of the steps; held there while the line draws.
-            process: { x: 0.85, y: 0.14, radius: 0.25 },
-            processRead: { x: 0.85, y: 0.14, radius: 0.25 },
+            // Beside the steps; held there while the line draws.
+            process: { x: 0.8, y: 0.5, radius: 0.34 },
+            processRead: { x: 0.8, y: 0.5, radius: 0.34 },
+            // The questions sit on the right, so the circle crosses to the left.
+            questions: { x: 0.17, y: 0.52, radius: 0.34 },
             end: { x: 0.5, y: 0.38, radius: 0.3 },
         },
         swipe: {
@@ -37,6 +39,7 @@ export class CirclePathAnimation extends Animation {
             // Half off the right edge, away from the line and most of the words.
             process: { x: 1, y: 0.34, radius: 0.42 },
             processRead: { x: 1, y: 0.34, radius: 0.42 },
+            questions: { x: 0, y: 0.6, radius: 0.42 },
             end: { x: 0.5, y: 0.4, radius: 0.42 },
         },
     }
@@ -80,14 +83,15 @@ export class CirclePathAnimation extends Animation {
 
         const at: Record<Place, number> = {
             opening: 0,
-            about: centred('#about'),
             projects: centred('#projects'),
             rowStart: row?.start ?? 0,
             rowEnd: row?.end ?? 0,
             skills: box('#skills').top - height * 0.15,
+            about: centred('#about'),
             // From the section filling the lower screen until the line through its steps is drawn.
             process: steps.top - height * 0.35,
             processRead: steps.top + steps.height - height * 0.7,
+            questions: centred('#questions'),
             end: ScrollTrigger.maxScroll(window),
         }
         // Down the page in this order; a stop never lies before the one above it.

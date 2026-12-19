@@ -9,6 +9,7 @@ import { App } from '../scripts/main/App'
 import { MotionController } from '../scripts/main/motion/MotionController'
 import { MotionRules } from '../scripts/main/motion/MotionRules'
 import { PopupAnimation } from '../scripts/main/motion/PopupAnimation'
+import { RotatingTagline } from '../scripts/main/ui/RotatingTagline'
 import { device, fakeCircle } from './motionFakes'
 
 test('modes', () => {
@@ -108,6 +109,7 @@ const words = (text: string) => text.replace(/\s+/g, ' ').trim()
 
 test('split paragraphs stay readable to screen readers', () => {
     device(false, 1280)
+    const invitation = document.querySelector('.contact-line')!.textContent!
     startMotion(fakeCircle())
 
     const paragraphs = [...document.querySelectorAll('main p')]
@@ -122,7 +124,7 @@ test('split paragraphs stay readable to screen readers', () => {
         expect(letters(spoken(skills[i]!))).toBe(letters(text))
     })
     expect(document.querySelector('.contact-line [aria-hidden]')).toBeNull()
-    expect(letters(spoken(document.querySelector('.contact-line')!))).toBe(letters('Tell me what you have in mind.'))
+    expect(letters(spoken(document.querySelector('.contact-line')!))).toBe(letters(invitation))
 
     stopMotion()
     expect(document.querySelector('.tagline')!.textContent).toBe(site.tagline)
@@ -251,4 +253,19 @@ test('with motion, the line under the name shows one word at a time; screen read
     expect(shown.textContent!.replace(/\s+/g, '')).toBe('Ibuildwebsites.')
     expect(tagline.querySelector('.tagline-word')).not.toBeNull()
     expect(words(spoken(tagline))).toBe(site.tagline)
+})
+
+test('the words start changing as the line appears, not when the dots have gathered', () => {
+    device(false, 1280)
+    const start = vi.spyOn(RotatingTagline.prototype, 'start')
+    const circle = fakeCircle()
+    startMotion(circle)
+    const intro = gsap.getTweensOf(circle.state)[0]!.parent!
+
+    intro.time(1.1)
+    expect(start).not.toHaveBeenCalled()
+    intro.time(1.5)
+    expect(start).toHaveBeenCalled()
+    // The dots are still gathering: otherwise the first word stays much longer than the rest.
+    expect(intro.progress()).toBeLessThan(1)
 })

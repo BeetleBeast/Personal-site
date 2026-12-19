@@ -11,11 +11,12 @@ Live address: `https://beetlebeast.eu`. **It is not set up yet**; see [Publishin
 From top to bottom:
 
 1. **Opening.** My name and "I build websites / apps / browser extensions / games", in front of a large sphere of dots that follows you down the page.
-2. **About me.**
-3. **Projects.** A row of boxes. A box opens a popup with pictures or a moving drawing, what the project is, its features, what it is built with, and links if it is public.
-4. **What I can do.** Four boxes, each with a small animated scene: a website, a browser extension, an app and a game. The things in these scenes are made up.
-5. **Having a website made.** Four numbered steps.
-6. **Contact.** A button that opens an email, the address written out, and my GitHub.
+2. **Projects.** A row of boxes. A box opens a popup with pictures or a moving drawing, what the project is, its features, what it is built with, and links if it is public.
+3. **What I can do.** Four boxes, each with a small animated scene: a website, a browser extension, an app and a game. The things in these scenes are made up.
+4. **About me.** Who I am, and what I work with.
+5. **Having a website made.** Four numbered steps, down one line.
+6. **Common questions.** Price, time, domain, phones and later changes.
+7. **Contact.** A button that opens an email, the address written out, and my GitHub.
 
 On screens 800 px wide or more, the project row stays in place and moves sideways as you scroll. On narrower screens you swipe it. With motion turned off on the device, everything is shown still: the full sentence under the name, finished frames for the scenes and drawings, and the sphere drawn once.
 
@@ -49,7 +50,7 @@ index.html              The page's shell: title, description, and the text shown
 scripts/
   content/              What the page says, as plain data
     projects.ts         The projects
-    site.ts             Name, tagline, skills, about me, steps, contact
+    site.ts             Name, tagline, skills, about me, steps, questions, contact
     types.ts            The shape of a project
   main/
     index.ts            Entry point
@@ -75,7 +76,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 **`ui/`**
 
-- `Section` is the base of the six sections: `OpeningSection`, `AboutSection`, `ProjectsSection`, `SkillsSection`, `ProcessSection`, `ContactSection`.
+- `Section` is the base of the seven sections: `OpeningSection`, `ProjectsSection`, `SkillsSection`, `AboutSection`, `ProcessSection`, `QuestionsSection`, `ContactSection`.
 - `ProjectCard` is one box. `ProjectDialog` is the popup, one `<dialog>` refilled per project.
 - `Gallery` (large picture and thumbnails), `LinkRow`, `Cover` (a game's drawing), `RotatingTagline`, `Icon`, `Dom`.
 
@@ -84,7 +85,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 - `Animation` is the base: `mount()` sets it up, `revert()` puts the page back.
 - `MotionController` picks the animations for the screen width and motion setting, and sets them up again when either changes. If one fails, all are undone and the page stays readable.
 - `MotionRules` holds the decisions that need no page: which mode, how far, where.
-- One class per effect: `OpeningAnimation`, `AboutAnimation`, `PinnedRowAnimation` (wide), `SwipeRowAnimation` (narrow), `SkillsAnimation`, `ProcessAnimation`, `ContactAnimation`, `PopupAnimation`, `CircleAnimation`, `CirclePathAnimation`, and the smaller `HeadingAnimation`, `CardFloatAnimation` and `CardTiltAnimation`. `CirclePainter` and `TextSplit` help them.
+- One class per effect: `OpeningAnimation`, `AboutAnimation`, `PinnedRowAnimation` (wide), `SwipeRowAnimation` (narrow), `SkillsAnimation`, `ProcessAnimation`, `QuestionsAnimation`, `ContactAnimation`, `PopupAnimation`, `CircleAnimation`, `CirclePathAnimation`, and the smaller `HeadingAnimation`, `CardFloatAnimation` and `CardTiltAnimation`. `CirclePainter` and `TextSplit` help them.
 
 **`scenes/`**
 
@@ -96,10 +97,14 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 ## Change what the page says
 
-Edit `scripts/content/site.ts`. Three things to keep in step:
+Edit `scripts/content/site.ts`.
+
+**Taking clients or not:** set `takingClients`. With `false`, a "closed" sign hangs over the four steps, the steps turn grey, and the contact section asks people to say hello instead of asking for a website. It takes effect once the change is published.
+
+Three things to keep in step:
 
 - `index.html` repeats the tagline, the name, the email address and the GitHub link, for search results and for visitors without JavaScript.
-- `tests/sections.test.ts` repeats the "About me" text and the four steps.
+- `tests/sections.test.ts` repeats the large "About me" lines and the four steps.
 - A skill's title picks its scene (`SkillsSection.SCENES`). Rename both together.
 
 ## Add a project

@@ -12,6 +12,7 @@ import { OpeningAnimation, type IntroState } from './OpeningAnimation'
 import { PinnedRowAnimation } from './PinnedRowAnimation'
 import { PopupAnimation } from './PopupAnimation'
 import { ProcessAnimation } from './ProcessAnimation'
+import { QuestionsAnimation } from './QuestionsAnimation'
 import { SkillsAnimation } from './SkillsAnimation'
 import { SwipeRowAnimation } from './SwipeRowAnimation'
 
@@ -62,10 +63,11 @@ export class MotionController {
         return [
             new CircleAnimation(circle, mode),
             new OpeningAnimation(circle, mode, this.intro),
-            new AboutAnimation(),
             mode === 'full' ? new PinnedRowAnimation(circle) : new SwipeRowAnimation(circle),
             new SkillsAnimation(),
-            new ProcessAnimation(mode),
+            new AboutAnimation(),
+            new ProcessAnimation(),
+            new QuestionsAnimation(),
             new ContactAnimation(),
             new CirclePathAnimation(circle, mode),
             new PopupAnimation(context),

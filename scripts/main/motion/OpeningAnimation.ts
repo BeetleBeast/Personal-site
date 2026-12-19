@@ -38,7 +38,7 @@ export class OpeningAnimation extends Animation {
             rotation.start()
         } else {
             this.circle.state.form = 0
-            gsap.timeline({ onComplete: () => { this.intro.done = true; rotation.start() } })
+            gsap.timeline({ onComplete: () => { this.intro.done = true } })
                 .to(this.circle.state, { form: 1, duration: 2.8, ease: 'power2.inOut' }, 0)
                 .from(name.chars, {
                     yPercent: 120,
@@ -50,6 +50,8 @@ export class OpeningAnimation extends Animation {
                     ease: 'back.out(1.7)',
                 }, 0.45)
                 .from(line.chars, { opacity: 0, y: '0.7em', stagger: 0.012, duration: 0.5, ease: 'power3.out' }, 1.15)
+                // As the line appears, not when it or the dots are done: the first word lasts like the rest.
+                .call(() => rotation.start(), undefined, '<0.2')
         }
 
         // Scrolling away pulls the name apart and lets the line sink.

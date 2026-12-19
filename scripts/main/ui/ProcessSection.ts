@@ -1,4 +1,5 @@
 import { site } from '../../content/site'
+import { ClosedSign } from './ClosedSign'
 import { Dom } from './Dom'
 import { Section } from './Section'
 
@@ -23,7 +24,8 @@ export class ProcessSection extends Section {
         const list = Dom.el('ol', 'steps', ...steps)
         // Some screen readers forget a list is one once its markers are gone.
         list.setAttribute('role', 'list')
-        return [Dom.el('h2', '', site.process.heading), list]
+        const sign = site.takingClients ? [] : [new ClosedSign().element]
+        return [Dom.el('h2', '', site.process.heading), ...sign, list]
     }
 
     /** A part for the eye only. */

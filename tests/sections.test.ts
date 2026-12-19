@@ -7,13 +7,13 @@ import { App } from '../scripts/main/App'
 import { MotionController } from '../scripts/main/motion/MotionController'
 import { device, fakeCircle } from './motionFakes'
 
-const ABOUT = 'I started building software at 15 and haven\'t stopped. I like learning new tools, figuring out how they work and experimenting with them.'
+const ABOUT = 'I\'m a full-stack engineer with a soft spot for the front end: the part you see, click and wait for. I like making it fast, clear and pleasant to use.'
 
 const STEPS = [
-    ['1', 'Talk', 'You tell me what you need and who it is for.'],
-    ['2', 'Design', 'I sketch it and we change it until it fits.'],
-    ['3', 'Build', 'You can follow along while it takes shape.'],
-    ['4', 'Online', 'I put it on your own domain.'],
+    ['1', 'Talk', 'You tell me what you need and who it is for. A few lines by email is enough to start. Then we work out what the site has to do, what goes on it and what you like the look of.'],
+    ['2', 'Design', 'I sketch the pages and we change them until they fit. You see the layout, the colours and the text before anything is built.'],
+    ['3', 'Build', 'You can follow along while it takes shape. I share a preview link, so you can try it on your own phone and say what should change.'],
+    ['4', 'Online', 'I put it on your own domain and check it on phones and computers. If something needs changing later, send me a message.'],
 ]
 
 let motion: MotionController | null = null
@@ -49,14 +49,16 @@ function scrubbed(trigger: Element): gsap.core.Animation {
     return ScrollTrigger.getAll().find(scroll => scroll.trigger === trigger && scroll.vars.scrub)!.animation!
 }
 
-test('the page runs opening, about, projects, skills, process, contact', () => {
+test('the page runs opening, projects, skills, about, process, questions, contact', () => {
     expect(all('main > section').map(section => section.id))
-        .toEqual(['opening', 'about', 'projects', 'skills', 'process', 'contact'])
+        .toEqual(['opening', 'projects', 'skills', 'about', 'process', 'questions', 'contact'])
 })
 
 test('about me says it in my words', () => {
     expect(find('#about h2').textContent).toBe('About me')
     expect(find('#about p').textContent).toBe(ABOUT)
+    expect(all('#about .about-more p')).toHaveLength(3)
+    expect(all('#about dt').map(term => term.textContent)).toEqual(['Front end', 'Back end', 'Tools'])
 })
 
 test('having a website made is four numbered steps, in order', () => {
@@ -69,10 +71,20 @@ test('having a website made is four numbered steps, in order', () => {
     expect(steps).toEqual(STEPS)
 })
 
+test('common questions each come with their answer', () => {
+    expect(find('#questions h2').textContent).toBe('Common questions')
+    const pairs = all('#questions dl > div')
+    expect(pairs).toHaveLength(5)
+    for (const pair of pairs) {
+        expect(pair.querySelector('dt')!.textContent).toMatch(/\?$/)
+        expect(pair.querySelector('dd')!.textContent!.length).toBeGreaterThan(20)
+    }
+})
+
 test('with motion turned off, nothing in either section is hidden, moved or split', () => {
     startMotion(true, 1280)
 
-    for (const id of ['about', 'process']) {
+    for (const id of ['about', 'process', 'questions']) {
         const nodes = all(`#${id}, #${id} *`)
         expect(nodes.length).toBeGreaterThan(1)
         for (const node of nodes) {
@@ -110,13 +122,13 @@ test('the about words brighten with the scroll, and a screen reader hears them a
     expect(paragraph.children).toHaveLength(0)
 })
 
-for (const [width, way, drawn, still] of [[1280, 'across', 'scaleX', 'scaleY'], [390, 'down', 'scaleY', 'scaleX']] as const) {
-    test(`at ${width} px the line draws ${way} through the steps, lighting each in turn`, () => {
+for (const width of [1280, 390]) {
+    test(`at ${width} px the line draws down through the steps, lighting each in turn`, () => {
         startMotion(false, width)
         const list = find('#process ol')
         const lines = all('#process .step-fill')
         const texts = all('#process h3')
-        const length = () => lines.map(line => gsap.getProperty(line, drawn) as number)
+        const length = () => lines.map(line => gsap.getProperty(line, 'scaleY') as number)
         const bright = () => texts.map(text => Number(text.style.opacity || 1))
         const scroll = scrubbed(list)
 
@@ -130,7 +142,7 @@ for (const [width, way, drawn, still] of [[1280, 'across', 'scaleX', 'scaleY'], 
         expect(length()).toEqual([1, 1, 0, 0])
         expect(bright()[0]).toBe(1)
         expect(bright()[3]).toBeLessThan(0.4)
-        for (const line of lines) expect(gsap.getProperty(line, still)).toBe(1)
+        for (const line of lines) expect(gsap.getProperty(line, 'scaleX')).toBe(1)
 
         scroll.progress(1)
         expect(length()).toEqual([1, 1, 1, 1])
@@ -139,9 +151,32 @@ for (const [width, way, drawn, still] of [[1280, 'across', 'scaleX', 'scaleY'], 
 }
 
 for (const width of [1280, 390]) {
+    test(`at ${width} px the about words stay dimmed when the page is measured again`, () => {
+        vi.spyOn(find('#about p'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 5000, 300, 300))
+        for (const page of [document.documentElement, document.body]) {
+            vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(9000)
+        }
+        startMotion(false, width)
+        const words = () => [...find('#about p').children] as HTMLElement[]
+        const brightest = () => Math.max(...words().map(word => Number(word.style.opacity || 1)))
+        ScrollTrigger.refresh()
+        expect(brightest()).toBeLessThan(0.3)
+
+        // Below the pinned row a browser can lose these; happy-dom cannot, so take them off by hand.
+        for (const word of words()) word.style.opacity = ''
+        ScrollTrigger.refresh()
+        expect(brightest()).toBeLessThan(0.3)
+    })
+}
+
+for (const width of [1280, 390]) {
     test(`at ${width} px titles and texts of the steps wait unlit, also after the page is measured again`, () => {
         // Far below the screen: happy-dom has no layout of its own.
         vi.spyOn(find('#process ol'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 5000, 300, 300))
+        // And a page long enough to scroll there: on one that cannot, the steps count as reached.
+        for (const page of [document.documentElement, document.body]) {
+            vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(9000)
+        }
         startMotion(false, width)
         const brightest = () => Math.max(...all('#process h3, #process .step p').map(text => Number(text.style.opacity || 1)))
         expect(brightest()).toBeLessThan(0.4)

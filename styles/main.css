@@ -106,6 +106,7 @@ a {
 #opening,
 #about,
 #process,
+#questions,
 #projects > h2,
 #skills > h2,
 #contact {
@@ -146,7 +147,7 @@ h1 {
     line-height: 1.4;
 }
 
-/* About me: one paragraph set large on the left, the circle beside it. */
+/* About me: text on the left, the circle beside it. */
 
 #about {
     display: flex;
@@ -161,6 +162,35 @@ h1 {
     font-size: clamp(1.5rem, 1rem + 1.75vw, 2.375rem);
     line-height: 1.4;
     letter-spacing: -0.01em;
+}
+
+.about-more {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 58ch;
+    color: var(--muted);
+}
+
+.about-stack {
+    max-width: 40rem;
+    margin: clamp(1rem, 3vw, 2rem) 0 0;
+}
+
+.about-stack > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.about-stack dt {
+    font-weight: 700;
+}
+
+.about-stack dd {
+    margin: 0;
+    color: var(--muted);
 }
 
 /* Projects */
@@ -369,7 +399,7 @@ canvas.cover {
 }
 
 /*
- * Having a website made: numbers, then one line with a dot per step, then the words.
+ * Having a website made: one line down the left with a dot per step, level with its number.
  * Drawn here as finished; ProcessAnimation starts it empty and draws it with the scroll.
  */
 
@@ -378,8 +408,8 @@ canvas.cover {
 }
 
 .steps {
-    --step-gap: 2.5rem;
-    --number: 3rem;
+    --step-gap: clamp(3.5rem, 12vh, 7rem);
+    --number: clamp(3rem, 7vw, 5.5rem);
     --dot: 0.875rem;
     display: grid;
     gap: var(--step-gap);
@@ -388,10 +418,9 @@ canvas.cover {
     list-style: none;
 }
 
-/* Narrow: the line runs down the left, each dot level with its number. */
 .step {
     position: relative;
-    padding-left: 2.5rem;
+    padding-left: clamp(2.5rem, 6vw, 5rem);
 }
 
 .step-number {
@@ -444,47 +473,123 @@ canvas.cover {
 }
 
 .step h3 {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.35rem, 1.1rem + 0.9vw, 2rem);
 }
 
 .step p {
-    max-width: 24ch;
+    max-width: 46ch;
     color: var(--muted);
 }
 
-/* Wide: four columns, the line running across between the numbers and the words. */
+/* Not taking clients (ClosedSign.ts): a sign hangs over the steps, and they turn grey. */
+
+.sign {
+    width: min(100%, 24rem);
+    margin-top: 2rem;
+    transform-origin: 50% 0;
+}
+
+/* The nail, and a string from it to each upper corner of the board. */
+.sign-strings {
+    position: relative;
+    display: block;
+    height: 3.5rem;
+    margin-inline: 1.5rem;
+    background:
+        linear-gradient(to bottom right, transparent calc(50% - 1px), var(--muted) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+        linear-gradient(to top right, transparent calc(50% - 1px), var(--muted) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+}
+
+.sign-strings::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text);
+}
+
+.sign-board {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 3px double var(--muted);
+    border-radius: 10px;
+    background: var(--panel);
+    text-align: center;
+}
+
+.sign-board strong {
+    font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+.sign-board span {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sign {
+        animation: sway 2.8s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-2.5deg);
+    }
+
+    to {
+        transform: rotate(2.5deg);
+    }
+}
+
+#process:has(.sign) .steps {
+    --accent: #737a8f;
+}
+
+#process:has(.sign) :is(.step-number, h3) {
+    color: var(--muted);
+}
+
+/* Common questions: on wide screens in the right half, the circle to their left. */
+
+#questions {
+    padding: var(--space) var(--gutter);
+}
+
+.questions {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+.questions > div {
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.questions dt {
+    margin-bottom: 0.5rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.questions dd {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--muted);
+}
+
 @media (min-width: 800px) {
-    .steps {
-        --step-gap: 2rem;
-        --number: clamp(3.5rem, 7vw, 5.5rem);
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .step {
-        padding-left: 0;
-    }
-
-    .step-number {
-        margin-bottom: 1.5rem;
-    }
-
-    .step-node {
-        position: relative;
-        top: 0;
-        display: block;
-        margin-bottom: 1.75rem;
-    }
-
-    .step-line,
-    .step:last-child .step-line {
-        top: calc(var(--number) + 1.5rem + var(--dot) / 2 - 1px);
-        left: calc(var(--dot) + 0.375rem);
-        width: calc(100% + var(--step-gap) - var(--dot) - 0.75rem);
-        height: 2px;
-    }
-
-    .step:last-child .step-line {
-        width: calc(100% - var(--dot) - 0.375rem);
+    #questions > * {
+        width: min(100%, 36rem);
+        margin-left: auto;
     }
 }
 
@@ -537,8 +642,15 @@ canvas.cover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    /* In, held, then out just before the next word takes its place (RotatingTagline.ts). */
+    .tagline-word.is-first {
+        animation: word-out 0.35s ease-in var(--word-out-at) forwards;
+    }
+
     .tagline-word.is-new {
-        animation: word-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation:
+            word-in 0.65s ease-out,
+            word-out 0.35s ease-in var(--word-out-at) forwards;
     }
 
     .gallery-main.is-new {
@@ -550,6 +662,14 @@ canvas.cover {
     from {
         opacity: 0;
         transform: translateY(0.45em);
+        filter: blur(4px);
+    }
+}
+
+@keyframes word-out {
+    to {
+        opacity: 0;
+        transform: translateY(-0.45em);
         filter: blur(4px);
     }
 }
