@@ -2,35 +2,71 @@
 
 ![The opening of the page: the name BeetleBeast in front of a sphere of dots](docs/preview.png)
 
-The source of my personal site. It is one page that shows my projects, says what I can do, and tells people how to have a website made.
+The source of my personal site, live at **[beetlebeast.eu](https://beetlebeast.eu/)**. It is one page that shows my projects, says what I can do, and explains how having a website made works.
 
-Live address: `https://beetlebeast.eu`. **It is not set up yet**; see [Publishing](#publishing).
+- [The page](#the-page)
+- [Projects on it](#projects-on-it)
+- [Built with](#built-with)
+- [Run it](#run-it)
+- [Change what the page says](#change-what-the-page-says)
+- [Head tags, link preview and icons](#head-tags-link-preview-and-icons)
+- [Add a project](#add-a-project)
+- [Add a drawing for a game](#add-a-drawing-for-a-game)
+- [Add a demo scene](#add-a-demo-scene)
+- [How it is put together](#how-it-is-put-together)
+- [Tests](#tests)
+- [Publishing](#publishing)
 
 ## The page
 
 From top to bottom:
 
 1. **Opening.** My name and "I build websites / apps / browser extensions / games", in front of a large sphere of dots that follows you down the page.
-2. **Projects.** A row of boxes. A box opens a popup with pictures or a moving drawing, what the project is, its features, what it is built with, and links if it is public.
+2. **Projects.** A row of boxes. A box opens a popup with pictures or a moving drawing, what the project is, its features, what it is built with, and links if it has any.
 3. **What I can do.** Four boxes, each with a small animated scene: a website, a browser extension, an app and a game. The things in these scenes are made up.
 4. **About me.** Who I am, and what I work with.
-5. **Having a website made.** Four numbered steps, down one line.
+5. **Having a website made.** Four numbered steps, joined by one line that draws itself as you scroll.
 6. **Common questions.** Price, time, domain, phones and later changes.
 7. **Contact.** A button that opens an email, the address written out, and my GitHub.
 
-On screens 800 px wide or more, the project row stays in place and moves sideways as you scroll. On narrower screens you swipe it. With motion turned off on the device, everything is shown still: the full sentence under the name, finished frames for the scenes and drawings, and the sphere drawn once.
+The page is currently set to **not taking clients**: a "closed" sign hangs over the four steps and the contact section asks people to say hello. See [Change what the page says](#change-what-the-page-says).
+
+### Screen size and motion
+
+| Device | What happens |
+|---|---|
+| 800 px wide or more | The project row stays in place and moves sideways as you scroll |
+| Narrower | You swipe the project row |
+| Motion turned off | Everything is shown still: the full sentence under the name, finished frames for the scenes and drawings, and the sphere drawn once |
+
+Drawings and scenes only move while they are on screen, in a visible tab and not behind the popup. If an animation fails to start, all motion is undone and the page stays readable. Without JavaScript the page shows my name, one line about what I build, my email address and my GitHub.
+
+## Projects on it
+
+| Project | What it is | Shown with | Links on the page |
+|---|---|---|---|
+| Hermidata | Browser extension for Chrome and Firefox | Pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
+| TaskTracker | Web and Android app | Pictures | None, it is private |
+| Gatch Tower | Story game | Drawing of a tower | [GitHub](https://github.com/BeetleBeast/Gatch_Tower) |
+| Project B (working title) | Top-down shooter | Drawing of rooms under a sight cone | None, it is private |
+| Marik | Exploration game | Drawing of a cave | None, it is private |
 
 ## Built with
 
-- TypeScript and Vite, as a static page. There is no server, database or UI framework.
-- GSAP (with ScrollTrigger and SplitText) for scroll motion and the small scenes.
-- Canvas for the dot sphere and the three game drawings; HTML, CSS and SVG for the scenes.
-- Vitest with happy-dom for the tests.
-- playwright-core, only to take project screenshots.
+- **TypeScript** and **Vite**, as a static page. There is no server, database or UI framework.
+- **GSAP**, with ScrollTrigger and SplitText, for the scroll motion and the small scenes.
+- **Canvas** for the dot sphere and the three game drawings; HTML, CSS and SVG for the scenes.
+- **Vitest** with happy-dom for the tests.
+- **playwright-core**, only to take project screenshots.
 
 ## Run it
 
-Needs Node 24. Run `npm ci` once, then `npm run dev`.
+You need Node 24, the version the publishing workflow uses.
+
+```sh
+npm ci
+npm run dev
+```
 
 | Command | What it does |
 |---|---|
@@ -43,10 +79,75 @@ Needs Node 24. Run `npm ci` once, then `npm run dev`.
 
 `npm run shots` uses the installed Microsoft Edge. It writes `1.jpg` and `2.jpg` (1280×800) into `public/projects/tasktracker/`, replacing what is there. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
 
-## Folders
+## Change what the page says
+
+Most of the words are plain data in two files:
+
+| File | Holds |
+|---|---|
+| `scripts/content/site.ts` | Name, tagline, email, GitHub, skills, about me, steps, common questions, taking clients |
+| `scripts/content/projects.ts` | The projects |
+
+Some short lines are written in the classes in `scripts/main/ui/` instead, such as the headings "Projects" and "What I can do", the text of the contact section and the closed sign.
+
+**Taking clients or not:** set `takingClients` in `site.ts`. With `false`, a "closed" sign hangs over the four steps, the steps turn grey, and the contact section asks people to say hello. With `true`, the sign goes and the contact section asks them to ask for a website. The change shows once it is published.
+
+**Keep these in step:**
+
+| If you change | Also change |
+|---|---|
+| The name, tagline, email address or GitHub link | `index.html`, which repeats them for search results, shared links and visitors without JavaScript |
+| The name or the look of the opening | `docs/preview.png` and `public/og-image.png` |
+| The large "About me" lines, or the four steps | `tests/sections.test.ts`, which repeats them |
+| The number of questions or "About me" paragraphs, or the stack labels | The expected values in `tests/sections.test.ts` |
+| A skill's title | `SkillsSection.SCENES`, which picks its scene by that title |
+
+## Head tags, link preview and icons
+
+`index.html` holds the tab title, the description, the canonical address `https://beetlebeast.eu/`, the Open Graph and Twitter card tags used when the link is shared, and a short schema.org `Person` block for search engines.
+
+| File | What it is | Made from |
+|---|---|---|
+| `public/favicon.svg` | Tab icon | The SVG is the source |
+| `public/apple-touch-icon.png` | iPhone home screen icon, 180×180 | `favicon.svg` |
+| `public/og-image.png` | Picture on a shared link, 1200×630 | `docs/preview.png`, cropped |
+
+No command makes these two PNGs, so remake them by hand when their source changes.
+
+- The sharing tags need absolute addresses. If the domain changes, update every `https://beetlebeast.eu/` in `index.html`.
+- `theme-color` is the same colour as `--bg` in `styles/main.css`.
+
+## Add a project
+
+1. Add its slug to `Slug` in `scripts/content/types.ts`.
+2. Give it pictures or a drawing:
+   - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`.
+   - **Drawing:** set `cover` to `'tower'`, `'sight'` or `'cave'`, or [add a new one](#add-a-drawing-for-a-game), and leave `images: []`.
+3. Add an entry to `scripts/content/projects.ts`: `slug`, `name`, `kind`, `colour` (`#rrggbb`), `blurb`, `features` (at least four), `builtWith`, `images` with alt text, and `links`. A private project gets `links: []`. The order of the list is the order of the boxes, and the first picture is the one on the box.
+4. In `tests/render.test.ts`, add the slug to the expected list of boxes, and to the private list if it is private.
+5. Add it to the table under [Projects on it](#projects-on-it).
+
+## Add a drawing for a game
+
+1. Add a name to `CoverKind` in `scripts/content/types.ts`.
+2. In `scripts/main/scenes/`, write a class that extends `CanvasScene`. Give it a `static readonly LABEL` (what a screen reader hears) and a `paint(ctx, width, height, timeMs)` that draws the whole picture for that moment. With motion off, the frame at `CanvasScene.STILL` is shown.
+3. Add it to `Cover.SCENES` in `scripts/main/ui/Cover.ts`.
+4. Set `cover` on the project.
+5. Add the class to `COVERS` in `tests/covers.test.ts`.
+
+## Add a demo scene
+
+A demo scene belongs to a box under "What I can do".
+
+1. In `scripts/main/scenes/demo/`, write a class that extends `DemoScene`. Pass a name, a label and the markup to `super`. In `compose(loop)`, add the tweens and `loop.addLabel(DemoScene.STILL, time)` at the finished moment. The markup as written must already look like that finished moment.
+2. Style it under `.demo-<name>` in `styles/demos.css`. The layout for small boxes goes in the `@container stage` block at the end of that file.
+3. Add the skill to `site.skills`, and map its title to the class in `SkillsSection.SCENES`.
+4. Add the class to `SCENES` in `tests/demos.test.ts`. The tests in that file and in `tests/render.test.ts` expect four scenes; update the number.
+
+## How it is put together
 
 ```
-index.html              The page's shell: title, description, and the text shown without JavaScript
+index.html              The page's shell: head tags, and the text shown without JavaScript
 scripts/
   content/              What the page says, as plain data
     projects.ts         The projects
@@ -70,20 +171,18 @@ docs/                   The picture at the top of this file
 .github/workflows/      Publishing
 ```
 
-## Classes
-
-Behaviour lives in classes; content stays plain data. `App` builds the page from a list of sections, then starts `DotCircle` (the sphere) and `MotionController`.
+Behaviour lives in classes; content stays plain data. `App` builds the page from a list of sections, then starts `DotCircle` (the sphere) and `MotionController`. A new section goes in `App.sections()`, and its animation in `MotionController`.
 
 **`ui/`**
 
 - `Section` is the base of the seven sections: `OpeningSection`, `ProjectsSection`, `SkillsSection`, `AboutSection`, `ProcessSection`, `QuestionsSection`, `ContactSection`.
 - `ProjectCard` is one box. `ProjectDialog` is the popup, one `<dialog>` refilled per project.
-- `Gallery` (large picture and thumbnails), `LinkRow`, `Cover` (a game's drawing), `RotatingTagline`, `Icon`, `Dom`.
+- `Gallery` (large picture and thumbnails), `LinkRow`, `Cover` (a game's drawing), `ClosedSign`, `RotatingTagline`, `Icon`, `Dom`.
 
 **`motion/`**
 
 - `Animation` is the base: `mount()` sets it up, `revert()` puts the page back.
-- `MotionController` picks the animations for the screen width and motion setting, and sets them up again when either changes. If one fails, all are undone and the page stays readable.
+- `MotionController` picks the animations for the screen width and motion setting, and sets them up again when either changes.
 - `MotionRules` holds the decisions that need no page: which mode, how far, where.
 - One class per effect: `OpeningAnimation`, `AboutAnimation`, `PinnedRowAnimation` (wide), `SwipeRowAnimation` (narrow), `SkillsAnimation`, `ProcessAnimation`, `QuestionsAnimation`, `ContactAnimation`, `PopupAnimation`, `CircleAnimation`, `CirclePathAnimation`, and the smaller `HeadingAnimation`, `CardFloatAnimation` and `CardTiltAnimation`. `CirclePainter` and `TextSplit` help them.
 
@@ -91,48 +190,29 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 - `CanvasScene` is the base of the drawings: `TowerCover`, `SightCover` (with its `RoomMap`) and `CaveCover`. `SeededRandom` makes their rooms and walls come out the same on every visit.
 - `DemoScene` is the base of the small scenes: `WebsiteScene`, `ExtensionScene`, `AppScene`, `GameScene`.
-- `PlaybackGate` lets a drawing or scene move only when it is on screen, in a visible tab and motion is allowed. While the popup is open, the row and the scenes behind it rest.
+- `PlaybackGate` decides when a drawing or scene may move.
 
 **`circle/`**: `DotCircle`, `SphereGeometry`, `Colour`.
 
-## Change what the page says
+## Tests
 
-Edit `scripts/content/site.ts`.
+`npm test` runs them all.
 
-**Taking clients or not:** set `takingClients`. With `false`, a "closed" sign hangs over the four steps, the steps turn grey, and the contact section asks people to say hello instead of asking for a website. It takes effect once the change is published.
-
-Three things to keep in step:
-
-- `index.html` repeats the tagline, the name, the email address and the GitHub link, for search results and for visitors without JavaScript.
-- `tests/sections.test.ts` repeats the large "About me" lines and the four steps.
-- A skill's title picks its scene (`SkillsSection.SCENES`). Rename both together.
-
-## Add a project
-
-1. Add its slug to `Slug` in `scripts/content/types.ts`.
-2. Give it pictures or a drawing:
-   - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`.
-   - **Drawing:** set `cover` to `'tower'`, `'sight'` or `'cave'`, or [add a new one](#add-a-drawing-for-a-game), and leave `images: []`.
-3. Add an entry to `scripts/content/projects.ts`: `slug`, `name`, `kind`, `colour` (`#rrggbb`), `blurb`, `features` (at least four), `builtWith`, `images` with alt text, and `links`. A private project gets `links: []`. The order of the list is the order of the boxes, and the first picture is the one on the box.
-4. In `tests/render.test.ts`, add the slug to the expected list of boxes, and to the private list if it is private.
-
-## Add a drawing for a game
-
-1. Add a name to `CoverKind` in `scripts/content/types.ts`.
-2. In `scripts/main/scenes/`, write a class that extends `CanvasScene`. Give it a `static readonly LABEL` (what a screen reader hears) and a `paint(ctx, width, height, timeMs)` that draws the whole picture for that moment. With motion off, the frame at `CanvasScene.STILL` is shown.
-3. Add it to `Cover.SCENES` in `scripts/main/ui/Cover.ts`.
-4. Set `cover` on the project.
-5. Add the class to `COVERS` in `tests/covers.test.ts`.
-
-## Add a demo scene
-
-A demo scene belongs to a box under "What I can do".
-
-1. In `scripts/main/scenes/demo/`, write a class that extends `DemoScene`. Pass a name, a label and the markup to `super`. In `compose(loop)`, add the tweens and `loop.addLabel(DemoScene.STILL, time)` at the finished moment. The markup as written must already look like that finished moment.
-2. Style it under `.demo-<name>` in `styles/demos.css`. The layout for small boxes goes in the `@container stage` block at the end of that file.
-3. Add the skill to `site.skills`, and map its title to the class in `SkillsSection.SCENES`.
-4. Add the class to `SCENES` in `tests/demos.test.ts`. The tests in that file and in `tests/render.test.ts` expect four scenes; update the number.
+| File in `tests/` | Covers |
+|---|---|
+| `render.test.ts` | The project boxes, the popup, the contact address and the scenes |
+| `sections.test.ts` | Section order, "About me", the steps, the questions and their motion |
+| `clients.test.ts` | The page with `takingClients` on and off |
+| `images.test.ts` | Every project has a drawing or two pictures, and each listed picture exists |
+| `dialog.test.ts` | The popup |
+| `motion.test.ts` | The scroll and entrance motion (`motionFakes.ts` stands in for the device) |
+| `circle.test.ts` | The dot sphere |
+| `covers.test.ts` | The game drawings |
+| `demos.test.ts` | The small scenes |
+| `tagline.test.ts` | The changing word under the name |
 
 ## Publishing
 
-`.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main`, or when run by hand from the Actions tab. It installs, tests, builds and uploads `dist/`. Other branches publish nothing.
+`.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main`, or when run by hand from the Actions tab. It installs, tests, builds and uploads `dist/`, so a failing test or build publishes nothing. Pushes to other branches publish nothing.
+
+The domain `beetlebeast.eu` is set in the repository's Pages settings, with HTTPS enforced. Vite builds with relative paths (`base: './'`), so the built page also works from a subfolder.
