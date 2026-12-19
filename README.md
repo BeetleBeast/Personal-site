@@ -136,27 +136,3 @@ A demo scene belongs to a box under "What I can do".
 ## Publishing
 
 `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main`, or when run by hand from the Actions tab. It installs, tests, builds and uploads `dist/`. Other branches publish nothing.
-
-### Settings needed once
-
-These are not done yet. Do them in this order.
-
-1. In the repository: **Settings → Pages → Source**, choose **GitHub Actions**.
-2. Verify the domain for the GitHub account: account **Settings → Pages → Add a domain**, then add the TXT record GitHub shows at the domain's DNS provider.
-3. In the repository: **Settings → Pages → Custom domain**, enter `beetlebeast.eu`.
-4. Add these DNS records:
-
-   | Name | Type | Value |
-   |---|---|---|
-   | `@` | A | `185.199.108.153` |
-   | `@` | A | `185.199.109.153` |
-   | `@` | A | `185.199.110.153` |
-   | `@` | A | `185.199.111.153` |
-   | `@` | AAAA | `2606:50c0:8000::153` |
-   | `@` | AAAA | `2606:50c0:8001::153` |
-   | `@` | AAAA | `2606:50c0:8002::153` |
-   | `@` | AAAA | `2606:50c0:8003::153` |
-   | `www` | CNAME | `beetlebeast.github.io` |
-
-   Keep the existing mail (MX) records, and the records of other subdomains such as `hermidata`.
-5. When GitHub has issued the certificate, tick **Enforce HTTPS** on the same Pages screen.
