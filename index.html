@@ -3,9 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BeetleBeast</title>
+
+    <title>BeetleBeast: websites, apps, browser extensions and games</title>
     <meta name="description" content="I build websites, apps, browser extensions and games.">
+    <meta name="author" content="BeetleBeast">
+    <link rel="canonical" href="https://beetlebeast.eu/">
+
+    <!-- Matches --bg in styles/main.css, so the browser's own bars are dark too. -->
+    <meta name="theme-color" content="#0a0c13">
+    <meta name="color-scheme" content="dark">
+
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+    <!-- The card shown when the link is shared. These addresses have to be absolute. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://beetlebeast.eu/">
+    <meta property="og:site_name" content="BeetleBeast">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:title" content="BeetleBeast">
+    <meta property="og:description" content="I build websites, apps, browser extensions and games.">
+    <meta property="og:image" content="https://beetlebeast.eu/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The name BeetleBeast in front of a sphere of dots">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Tells search engines who the page is about. -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "BeetleBeast",
+        "url": "https://beetlebeast.eu/",
+        "description": "I build websites, apps, browser extensions and games.",
+        "sameAs": ["https://github.com/BeetleBeast"]
+    }
+    </script>
 </head>
 <body>
     <div id="root"></div>

@@ -63,7 +63,7 @@ scripts/
 styles/
   main.css              The page
   demos.css             The four small scenes
-public/                 Copied as is: icon and project pictures
+public/                 Copied as is: icons, link preview picture and project pictures
 tests/                  Vitest tests
 tools/                  The screenshot script and its sample data
 docs/                   The picture at the top of this file
