@@ -6,14 +6,25 @@ import { Section } from './Section'
 /** The row of project boxes. */
 export class ProjectsSection extends Section {
     readonly id = 'projects'
+    private cards: ProjectCard[] = []
 
     constructor(private readonly projects: readonly Project[], private readonly onOpen: (project: Project) => void) {
         super()
     }
 
+    /** Stills the games' moving covers, while something covers the row. */
+    pauseCovers(): void {
+        for (const card of this.cards) card.pause()
+    }
+
+    resumeCovers(): void {
+        for (const card of this.cards) card.resume()
+    }
+
     protected content(): Node[] {
-        const cards = this.projects.map(project => new ProjectCard(project, this.onOpen).element)
-        const track = Dom.el('div', 'track', ...cards)
+        for (const card of this.cards) card.pause()
+        this.cards = this.projects.map(project => new ProjectCard(project, this.onOpen))
+        const track = Dom.el('div', 'track', ...this.cards.map(card => card.element))
         track.addEventListener('focusin', event => ProjectsSection.revealFocusedCard(track, event.target as Element))
         return [Dom.el('h2', '', 'Projects'), track]
     }

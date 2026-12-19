@@ -1,20 +1,26 @@
-import type { Project, ProjectImage, Slug } from './types'
-
-const image = (slug: Slug, file: string, alt: string): ProjectImage => ({ src: `projects/${slug}/${file}`, alt })
+import type { Project } from './types'
 
 export const projects: readonly Project[] = [
     {
         slug: 'hermidata',
         name: 'Hermidata',
+        kind: 'Browser extension for Chrome and Firefox',
         colour: '#6f8cff',
-        blurb: 'A browser extension that tracks what you read and watch, and tells you about new chapters.',
+        blurb: 'Keeps track of what you read and watch, and tells you when there is a new chapter.',
+        features: [
+            'Save your place in one click',
+            'A library and a reading list with search and filters',
+            'New chapters from RSS feeds',
+            'Sync through your browser or your own server',
+        ],
+        builtWith: ['TypeScript', 'Vite', 'Vitest'],
         images: [
-            image('hermidata', 'library.png', 'Hermidata library with a grid of followed titles'),
-            image('hermidata', 'save.png', 'Hermidata popup saving the chapter of the open page'),
-            image('hermidata', 'reading-list.png', 'Hermidata reading list ordered by what to read next'),
-            image('hermidata', 'new-chapters.png', 'Hermidata notifications for new chapters'),
-            image('hermidata', 'markers.png', 'Hermidata title page with several markers'),
-            image('hermidata', 'themes.png', 'Hermidata in its dark and light themes'),
+            { src: 'projects/hermidata/library.png', alt: 'Hermidata library with a grid of followed titles' },
+            { src: 'projects/hermidata/save.png', alt: 'Hermidata popup saving the chapter of the open page' },
+            { src: 'projects/hermidata/reading-list.png', alt: 'Hermidata reading list ordered by what to read next' },
+            { src: 'projects/hermidata/new-chapters.png', alt: 'Hermidata notifications for new chapters' },
+            { src: 'projects/hermidata/markers.png', alt: 'Hermidata title page with several markers' },
+            { src: 'projects/hermidata/themes.png', alt: 'Hermidata in its dark and light themes' },
         ],
         links: [
             { label: 'Website', href: 'https://hermidata.beetlebeast.eu/' },
@@ -26,45 +32,71 @@ export const projects: readonly Project[] = [
     {
         slug: 'tasktracker',
         name: 'TaskTracker',
+        kind: 'Web and Android app',
         colour: '#3ddc97',
-        blurb: 'A task tracker with a web app and an Android app, for anything you want to get done.',
+        blurb: 'Keeps everything you want to get done in one place, on your computer and on your phone.',
+        features: [
+            'Tasks inside tasks, with tags and groups',
+            'Milestones, reminders and repeats',
+            'Installs on a computer and a phone',
+            'Runs on its own API',
+        ],
+        builtWith: ['Svelte', 'ASP.NET Core', 'SQL Server', 'Capacitor'],
         images: [
-            image('tasktracker', '1.jpg', 'TaskTracker board with tasks in Backlog, To do, In progress, Waiting and In review columns'),
-            image('tasktracker', '2.jpg', 'TaskTracker dashboard with an overdue task, undated tasks and the week ahead'),
+            { src: 'projects/tasktracker/1.jpg', alt: 'TaskTracker board with tasks in Backlog, To do, In progress, Waiting and In review columns' },
+            { src: 'projects/tasktracker/2.jpg', alt: 'TaskTracker dashboard with an overdue task, undated tasks and the week ahead' },
         ],
         links: [],
     },
     {
         slug: 'gatch-tower',
         name: 'Gatch Tower',
+        kind: 'Story game',
         colour: '#ffb454',
-        blurb: 'A story game where you climb a tower floor by floor, with choices, random events and quick-time moments.',
-        images: [
-            image('gatch-tower', '1.jpg', 'Gatch Tower story scene with five cave paths to choose from and the character sidebar'),
-            image('gatch-tower', '2.jpg', 'Gatch Tower grid battle against a cave crawler, with an ally, a wall and a hazard'),
+        blurb: 'Climb a tower floor by floor. Each floor brings a choice, a random event or a fight, and what you pick changes the story.',
+        features: [
+            'Choices that change the story',
+            'Random events on the way up',
+            'Quick-time moments',
+            'Turn-based fights on a grid',
         ],
+        builtWith: ['TypeScript', 'Vite', 'Vitest'],
+        cover: 'tower',
+        images: [],
         links: [{ label: 'GitHub', href: 'https://github.com/BeetleBeast/Gatch_Tower' }],
     },
     {
         slug: 'project-b',
         name: 'Project B (working title)',
+        kind: 'Top-down shooter',
         colour: '#ff5d73',
-        blurb: 'A top-down shooter through generated rooms, with light and sight cones.',
-        images: [
-            image('project-b', '1.jpg', 'Project B start room lit by the player\'s sight cone, with a door to the north'),
-            image('project-b', '2.jpg', 'Project B corridors and a door, with the sight cone lighting the way ahead'),
+        blurb: 'Find your way through rooms that are new every run, and see only what your light reaches.',
+        features: [
+            'Rooms and corridors generated each run',
+            'Light and sight cones',
+            'Smooth movement along walls',
+            'Shooting, reloading and pause',
         ],
+        builtWith: ['TypeScript', 'Canvas', 'Vite'],
+        cover: 'sight',
+        images: [],
         links: [],
     },
     {
         slug: 'marik',
         name: 'Marik',
+        kind: 'Exploration game',
         colour: '#b48cff',
-        blurb: 'An exploration game that goes down. Prototype in TypeScript, main version in Godot.',
-        images: [
-            image('marik', '1.jpg', 'Marik generated cave with the player jumping and an enemy close by'),
-            image('marik', '2.jpg', 'Marik player firing a grappling line at the cave rock above'),
+        blurb: 'Dig down through caves that are generated as you go, with enemies waiting in the dark.',
+        features: [
+            'Generated caves that go down',
+            'Its own small engine',
+            'Enemies and shooting',
+            'Prototype first, main version in Godot',
         ],
+        builtWith: ['TypeScript', 'Canvas', 'Godot'],
+        cover: 'cave',
+        images: [],
         links: [],
     },
 ]

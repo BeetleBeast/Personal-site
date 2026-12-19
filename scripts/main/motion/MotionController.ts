@@ -2,13 +2,16 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import type { DotCircle } from '../circle/DotCircle'
+import { AboutAnimation } from './AboutAnimation'
 import type { Animation } from './Animation'
 import { CircleAnimation } from './CircleAnimation'
+import { CirclePathAnimation } from './CirclePathAnimation'
 import { ContactAnimation } from './ContactAnimation'
 import { MotionRules, type MotionMode } from './MotionRules'
 import { OpeningAnimation, type IntroState } from './OpeningAnimation'
 import { PinnedRowAnimation } from './PinnedRowAnimation'
 import { PopupAnimation } from './PopupAnimation'
+import { ProcessAnimation } from './ProcessAnimation'
 import { SkillsAnimation } from './SkillsAnimation'
 import { SwipeRowAnimation } from './SwipeRowAnimation'
 
@@ -49,8 +52,9 @@ export class MotionController {
     }
 
     /**
-     * The animations for a mode, in the order they are set up. Add a new animation here;
-     * the circle comes first, as later ones read and move it.
+     * The animations for a mode, in the order they are set up. Add a new animation here, in page
+     * order: a ScrollTrigger below the pinned row has to be made after it. The circle comes first,
+     * as later ones read and move it, and its path last of those, as it reads the row's pin.
      */
     protected animations(mode: MotionMode, context: gsap.Context): Animation[] {
         const { circle } = this
@@ -58,9 +62,12 @@ export class MotionController {
         return [
             new CircleAnimation(circle, mode),
             new OpeningAnimation(circle, mode, this.intro),
+            new AboutAnimation(),
             mode === 'full' ? new PinnedRowAnimation(circle) : new SwipeRowAnimation(circle),
             new SkillsAnimation(),
+            new ProcessAnimation(mode),
             new ContactAnimation(),
+            new CirclePathAnimation(circle, mode),
             new PopupAnimation(context),
         ]
     }

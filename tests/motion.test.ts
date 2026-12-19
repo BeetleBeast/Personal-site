@@ -9,6 +9,7 @@ import { App } from '../scripts/main/App'
 import { MotionController } from '../scripts/main/motion/MotionController'
 import { MotionRules } from '../scripts/main/motion/MotionRules'
 import { PopupAnimation } from '../scripts/main/motion/PopupAnimation'
+import { device, fakeCircle } from './motionFakes'
 
 test('modes', () => {
     expect(MotionRules.mode(true, 1600)).toBe('still')
@@ -38,30 +39,6 @@ test('the circle follows its path between stops and holds at both ends', () => {
     expect(MotionRules.circleAt(stops, 500)).toEqual({ x: 1, y: 0.5, radius: 0.2 })
 })
 
-/** Answers the page's media queries as a device with these settings would. */
-function device(reduce: boolean, width: number): void {
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
-    window.matchMedia = ((query: string) => {
-        const matches = query.split(',').some(part => part.split(' and ').every(test => {
-            if (test.includes('prefers-reduced-motion: reduce')) return reduce
-            if (test.includes('prefers-reduced-motion: no-preference')) return !reduce
-            const min = /min-width:\s*(\d+)px/.exec(test)
-            if (min) return width >= Number(min[1])
-            return true
-        }))
-        return { matches, media: query, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList
-    }) as typeof window.matchMedia
-}
-
-function fakeCircle() {
-    return {
-        state: { x: 0.5, y: 0.46, radius: 0.4, colour: '#6f8cff', form: 1 },
-        start: vi.fn(),
-        stop: vi.fn(),
-        draw: vi.fn(),
-    }
-}
-
 let motion: MotionController | null = null
 
 /** Starts the page's motion around a fake circle, as App.start() does around the real one. */
@@ -78,8 +55,8 @@ function stopMotion(): void {
 beforeEach(() => {
     document.body.innerHTML = '<div id="root"></div>'
     new App(document.querySelector<HTMLElement>('#root')!).render()
-    // happy-dom cannot do SVG transform maths; the drawings are checked in a browser.
-    for (const drawing of document.querySelectorAll('.skill-drawing')) drawing.remove()
+    // The demo scenes move by themselves, not through the page's motion; tests/demos.test.ts checks them.
+    for (const demo of document.querySelectorAll('.demo')) demo.remove()
 })
 
 afterEach(() => {
@@ -189,6 +166,19 @@ test('a throw in the last animation undoes every animation before it', () => {
     }
 })
 
+test('opening a popup without thumbnails gives GSAP nothing missing to warn about', async () => {
+    device(false, 1280)
+    startMotion(fakeCircle())
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    document.querySelector<HTMLButtonElement>('[data-slug="gatch-tower"] .card-open')!.click()
+    // The popup's animation starts from a MutationObserver: let it run.
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(document.querySelector<HTMLElement>('#project-dialog')!.style.opacity).not.toBe('')
+    expect(warn).not.toHaveBeenCalled()
+})
+
 test('undoing full motion leaves no transform, pin or split behind', () => {
     device(false, 1280)
     startMotion(fakeCircle())
@@ -250,4 +240,15 @@ test('the boxes keep floating until the pin ends', () => {
         scrollAlongPin(progress)
         expect(float.paused()).toBe(false)
     }
+})
+
+test('with motion, the line under the name shows one word at a time; screen readers keep the sentence', () => {
+    device(false, 1280)
+    startMotion(fakeCircle())
+
+    const tagline = document.querySelector('.tagline')!
+    const shown = tagline.querySelector('[aria-hidden="true"]')!
+    expect(shown.textContent!.replace(/\s+/g, '')).toBe('Ibuildwebsites.')
+    expect(tagline.querySelector('.tagline-word')).not.toBeNull()
+    expect(words(spoken(tagline))).toBe(site.tagline)
 })

@@ -11,11 +11,20 @@ export interface ProjectImage {
     alt: string
 }
 
+/** A moving drawing shown in place of pictures: a tower, rooms under a sight cone, a cave. */
+export type CoverKind = 'tower' | 'sight' | 'cave'
+
 export interface Project {
     slug: Slug
     name: string
+    /** What it is, in a few words: shown under the name. */
+    kind: string
     colour: string
     blurb: string
+    features: string[]
+    builtWith: string[]
+    /** Shown on the box and in the popup instead of pictures; such a project lists no images. */
+    cover?: CoverKind
     images: ProjectImage[]
     links: ProjectLink[]
 }

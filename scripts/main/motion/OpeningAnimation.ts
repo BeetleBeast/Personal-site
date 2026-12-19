@@ -1,13 +1,18 @@
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
+import { site } from '../../content/site'
 import type { DotCircle } from '../circle/DotCircle'
+import { RotatingTagline } from '../ui/RotatingTagline'
 import { Animation } from './Animation'
 import type { MotionMode } from './MotionRules'
 
 /** Whether the opening has played: it plays once per visit, not again after every rotation. */
 export interface IntroState { done: boolean }
 
-/** The dots gather, the name and line arrive letter by letter; scrolling away pulls them apart. */
+/**
+ * The dots gather, the name and line arrive letter by letter, then the line's last word starts
+ * changing: websites, apps, ... Scrolling away pulls them apart.
+ */
 export class OpeningAnimation extends Animation {
     constructor(
         private readonly circle: DotCircle,
@@ -24,13 +29,16 @@ export class OpeningAnimation extends Animation {
 
         // A heading may carry the aria-label SplitText puts on it.
         const name = SplitText.create(title, { type: 'chars', charsClass: 'char' })
-        const line = this.splitTagline(tagline)
+        const { split: line, word } = this.splitTagline(tagline)
+        const rotation = new RotatingTagline(word, [...site.taglineWords])
+        this.onUndo(() => rotation.stop())
 
         if (this.intro.done) {
             this.circle.state.form = 1
+            rotation.start()
         } else {
             this.circle.state.form = 0
-            gsap.timeline({ onComplete: () => { this.intro.done = true } })
+            gsap.timeline({ onComplete: () => { this.intro.done = true; rotation.start() } })
                 .to(this.circle.state, { form: 1, duration: 2.8, ease: 'power2.inOut' }, 0)
                 .from(name.chars, {
                     yPercent: 120,
@@ -54,19 +62,23 @@ export class OpeningAnimation extends Animation {
     }
 
     /**
-     * A paragraph may not carry an aria-label: screen readers get a whole hidden copy,
-     * the letters are for the eye only.
+     * Swaps the full sentence for the moving line, "I build <word>.", shown to the eye only.
+     * A paragraph may not carry an aria-label: screen readers keep the whole sentence as a hidden copy.
+     * The word's chars are replaced on its first change; the lead's letters stay split.
      */
-    private splitTagline(tagline: HTMLElement): SplitText {
+    private splitTagline(tagline: HTMLElement): { split: SplitText, word: HTMLElement } {
         const text = tagline.textContent ?? ''
         const copy = document.createElement('span')
         copy.className = 'visually-hidden'
         copy.textContent = text
+        const word = document.createElement('span')
+        word.className = 'tagline-word'
         const letters = document.createElement('span')
         letters.setAttribute('aria-hidden', 'true')
-        letters.textContent = text
+        letters.append(`${site.taglineLead} `, word, '.')
+        word.textContent = site.taglineWords[0] ?? ''
         tagline.replaceChildren(copy, letters)
         this.onUndo(() => tagline.replaceChildren(text))
-        return SplitText.create(letters, { type: 'words,chars', charsClass: 'char', aria: 'none' })
+        return { split: SplitText.create(letters, { type: 'words,chars', charsClass: 'char', aria: 'none' }), word }
     }
 }

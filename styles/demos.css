@@ -1,0 +1,1066 @@
+/*
+ * The demo scenes under "What I can do". Everything in a scene is measured in cqw (hundredths of
+ * its picture's width), so a scene is the same picture at any width and its text is real text,
+ * sharp at every size. A stage under 480 px wide (a phone, or two columns on a tablet) gets its own
+ * layout at the end of this file. As written here each scene is its finished frame.
+ */
+
+.demo-stage {
+    container: stage / inline-size;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: #0d1018;
+}
+
+/*
+ * The picture: always 16:10 and the size container everything in it is measured by. On a small
+ * stage it can be drawn --zoom times larger, so its small print stays readable, and the stage shows
+ * the part given by --focus-x and --focus-y (0 left or top, 1 right or bottom); the layout there
+ * keeps what matters inside that part. --layout names the layout, so the scene knows to measure again.
+ */
+.demo-canvas {
+    --layout: wide;
+    --zoom: 1;
+    --focus-x: 0;
+    --focus-y: 0;
+    position: absolute;
+    left: calc((1 - var(--zoom)) * 100% * var(--focus-x));
+    top: calc((1 - var(--zoom)) * 100% * var(--focus-y));
+    width: calc(100% * var(--zoom));
+    aspect-ratio: 16 / 10;
+    container-type: inline-size;
+    overflow: hidden;
+    color: #e6e9f2;
+    font-family: "Segoe UI Variable Text", system-ui, sans-serif;
+    line-height: 1.2;
+    letter-spacing: 0;
+    user-select: none;
+}
+
+.demo-canvas > * {
+    position: absolute;
+    font-size: 2cqw;
+}
+
+.demo-canvas svg {
+    display: block;
+    overflow: visible;
+}
+
+/* A browser window, cut off by the stage's bottom edge. */
+
+.demo-window {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #2a3044;
+    border-bottom: 0;
+    border-radius: min(8px, 1.4cqw) min(8px, 1.4cqw) 0 0;
+    background: #151925;
+}
+
+.demo-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2cqw;
+    height: 6cqw;
+    padding: 0 1.8cqw;
+    border-bottom: 1px solid #232838;
+}
+
+.demo-dots {
+    display: flex;
+    gap: 0.9cqw;
+}
+
+.demo-dots i {
+    width: 1.2cqw;
+    height: 1.2cqw;
+    border-radius: 50%;
+    background: #343a4d;
+}
+
+.demo-address {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1cqw;
+    min-width: 0;
+    height: 3.6cqw;
+    padding: 0 1.4cqw;
+    overflow: hidden;
+    border-radius: 0.7cqw;
+    background: #0d1018;
+    color: #8d94aa;
+    font-size: 1.8cqw;
+    white-space: nowrap;
+}
+
+.demo-url {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.demo-address svg {
+    flex: none;
+    width: 1.2cqw;
+    fill: none;
+    stroke: #8d94aa;
+    stroke-width: 1.3;
+}
+
+/* The pointer: its tip is the element's top left corner. */
+
+.demo-cursor {
+    z-index: 5;
+    width: 0;
+    height: 0;
+}
+
+.demo-arrow {
+    position: absolute;
+    display: block;
+    width: 2.5cqw;
+    transform-origin: 0 0;
+}
+
+.demo-arrow svg {
+    width: 100%;
+    height: auto;
+    fill: #fff;
+    stroke: #0b0d12;
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0.25cqw 0.4cqw rgb(0 0 0 / 0.45));
+}
+
+.demo-ring {
+    position: absolute;
+    left: -2.4cqw;
+    top: -2.4cqw;
+    width: 4.8cqw;
+    height: 4.8cqw;
+    border: 1.5px solid rgb(255 255 255 / 0.75);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+/* Website: a furniture studio's home page. */
+
+.demo-website .w-window {
+    left: 7%;
+    top: 9%;
+    width: 86%;
+}
+
+.w-page {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #f3efe7;
+    color: #1d1b18;
+}
+
+.w-page > * {
+    position: absolute;
+}
+
+.w-head {
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 6.2cqw;
+    padding: 0 4cqw;
+    border-bottom: 1px solid #e3dccd;
+}
+
+.w-logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.5cqw;
+    font-weight: 700;
+}
+
+.w-nav {
+    display: flex;
+    gap: 3cqw;
+    color: #5d574c;
+    font-size: 1.7cqw;
+}
+
+.w-picture {
+    left: 45cqw;
+    top: 10.5cqw;
+    width: 37cqw;
+    height: 40cqw;
+    overflow: hidden;
+    border-radius: 0.5cqw;
+}
+
+.w-photo,
+.w-photo svg {
+    width: 100%;
+    height: 100%;
+}
+
+.w-copy {
+    left: 4cqw;
+    top: 12.5cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 37cqw;
+}
+
+.w-kicker {
+    margin-bottom: 1.6cqw;
+    color: #8a7f6d;
+    font-size: 1.6cqw;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.w-title {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 2cqw;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 5cqw;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+}
+
+.w-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+}
+
+.w-line {
+    display: block;
+    white-space: nowrap;
+}
+
+.w-text {
+    max-width: 31cqw;
+    margin-bottom: 3cqw;
+    color: #5d574c;
+    font-size: 1.9cqw;
+    line-height: 1.45;
+}
+
+.w-button {
+    display: inline-flex;
+    align-items: center;
+    height: 5cqw;
+    padding: 0 2.6cqw;
+    border-radius: 0.6cqw;
+    background: #1d1b18;
+    color: #f3efe7;
+    font-size: 1.9cqw;
+    font-weight: 600;
+}
+
+.w-toast {
+    left: 45cqw;
+    top: 8cqw;
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    padding: 1.2cqw 1.8cqw;
+    border-radius: 0.6cqw;
+    background: #1d1b18;
+    color: #f3efe7;
+    font-size: 1.7cqw;
+    box-shadow: 0 1cqw 3cqw rgb(29 27 24 / 0.25);
+}
+
+.w-toast svg {
+    width: 1.6cqw;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.demo-website .demo-cursor {
+    left: 19%;
+    top: 84.5%;
+}
+
+/* Extension: a reading site, and the reading list's popup under its toolbar button. */
+
+.demo-extension .x-window {
+    left: 4%;
+    top: 7%;
+    width: 92%;
+}
+
+.x-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4.2cqw;
+    height: 4.2cqw;
+    border-radius: 0.7cqw;
+    background: rgb(42 48 66 / 0);
+}
+
+.x-icon svg,
+.x-pop-mark svg {
+    width: 2.3cqw;
+    fill: none;
+    stroke: #c9cfe0;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.x-page {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 5cqw 0 0 7cqw;
+    background: #ece6da;
+    color: #2b2620;
+}
+
+.x-site {
+    margin-bottom: 1cqw;
+    color: #8a7f6d;
+    font-size: 1.7cqw;
+}
+
+.x-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 4cqw;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+
+.x-chapter {
+    margin: 0.6cqw 0 3.4cqw;
+    color: #6d6458;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.6cqw;
+}
+
+.x-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5cqw;
+    width: 52cqw;
+    margin-bottom: 3.4cqw;
+}
+
+.x-lines i {
+    display: block;
+    height: 1.2cqw;
+    border-radius: 0.3cqw;
+    background: #d8d0c1;
+}
+
+.x-popup {
+    position: absolute;
+    top: 6.6cqw;
+    right: 1.4cqw;
+    width: 46cqw;
+    border: 1px solid #2c3244;
+    border-radius: 0.9cqw;
+    background: #11141c;
+    box-shadow: 0 1.6cqw 4cqw rgb(0 0 0 / 0.35);
+    transform-origin: 92% 0;
+}
+
+.x-pop-head {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    height: 5.4cqw;
+    padding: 0 2cqw;
+    border-bottom: 1px solid #222838;
+}
+
+.x-pop-mark svg {
+    width: 2.1cqw;
+}
+
+.x-pop-name {
+    flex: 1;
+    font-size: 1.9cqw;
+    font-weight: 600;
+}
+
+.x-gear {
+    width: 2.1cqw;
+    fill: none;
+    stroke: #7d849a;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+
+.x-pop-body {
+    display: flex;
+    flex-direction: column;
+    padding: 2cqw;
+}
+
+.x-label {
+    display: block;
+    margin-bottom: 0.8cqw;
+    color: #8b92a8;
+    font-size: 1.6cqw;
+}
+
+.x-field {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqw;
+    height: 4.4cqw;
+    padding: 0 1.3cqw;
+    border: 1px solid #2c3244;
+    border-radius: 0.6cqw;
+    background: #0c0f15;
+    font-size: 2cqw;
+    white-space: nowrap;
+}
+
+.x-field-title {
+    margin-bottom: 1.8cqw;
+}
+
+.x-cells {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 1.2cqw;
+}
+
+.x-was {
+    color: #6b7288;
+}
+
+.x-arrow,
+.x-chevron {
+    flex: none;
+    width: 1.4cqw;
+    fill: none;
+    stroke: #7d849a;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.x-chevron {
+    margin-left: auto;
+}
+
+.x-pop-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4cqw 2cqw;
+    border-top: 1px solid #222838;
+}
+
+.x-save {
+    display: inline-grid;
+    place-items: center;
+    height: 4.4cqw;
+    padding: 0 2.4cqw;
+    border: 1px solid #3a4158;
+    border-radius: 0.6cqw;
+    background: #1a1f2c;
+    font-size: 2cqw;
+    font-weight: 600;
+}
+
+.x-save-label,
+.x-saved {
+    grid-area: 1 / 1;
+}
+
+.x-save-label {
+    visibility: hidden;
+}
+
+.x-saved {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqw;
+    color: #8fe3bd;
+}
+
+.x-saved svg {
+    width: 1.6cqw;
+    fill: none;
+    stroke: #3ddc97;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.x-version {
+    color: #6b7288;
+    font-size: 1.6cqw;
+}
+
+.demo-extension .demo-cursor {
+    left: 57%;
+    top: 65.5%;
+}
+
+/* App: the web app, with the phone in front of its right edge. */
+
+.demo-app .a-web {
+    left: 4%;
+    top: 9%;
+    width: 63%;
+}
+
+.a-web-body {
+    display: flex;
+    flex: 1;
+    background: #10131b;
+}
+
+.a-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 0.4cqw;
+    width: 15cqw;
+    padding: 2.2cqw 1.4cqw;
+    border-right: 1px solid #1f2433;
+    background: #0e1118;
+}
+
+.a-brand {
+    margin: 0 0 1.8cqw 0.8cqw;
+    font-size: 1.9cqw;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.a-nav {
+    padding: 0.8cqw;
+    border-radius: 0.5cqw;
+    color: #8b92a8;
+    font-size: 1.65cqw;
+}
+
+.a-nav-on {
+    background: #1b2030;
+    color: #e6e9f2;
+}
+
+.a-main {
+    flex: 1;
+    min-width: 0;
+    padding: 2.4cqw 3cqw;
+}
+
+.a-main-title {
+    display: block;
+    font-size: 3cqw;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.a-main-date {
+    display: block;
+    margin: 0.4cqw 0 1.8cqw;
+    color: #8b92a8;
+    font-size: 1.5cqw;
+}
+
+.a-list {
+    display: flex;
+    flex-direction: column;
+    /* A task sliding in from above stays under the heading; a touch may spill out sideways. */
+    overflow-x: visible;
+    overflow-y: clip;
+}
+
+.a-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1.4cqw;
+    height: 4.8cqw;
+    border-bottom: 1px solid #1c2130;
+}
+
+.a-box {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2cqw;
+    height: 2cqw;
+    border: 1.5px solid #4a5168;
+    border-radius: 50%;
+}
+
+.a-box svg {
+    width: 70%;
+    fill: none;
+    stroke: #14110b;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.a-task {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.a-name {
+    position: relative;
+    align-self: flex-start;
+    color: #e6e9f2;
+    font-size: 1.75cqw;
+    white-space: nowrap;
+}
+
+.a-strike {
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 55%;
+    height: 1px;
+    background: #8b92a8;
+    transform: scaleX(0);
+}
+
+.a-tag {
+    padding: 0.3cqw 0.8cqw;
+    border: 1px solid #2a3044;
+    border-radius: 0.4cqw;
+    color: #8b92a8;
+    font-size: 1.5cqw;
+}
+
+.a-time {
+    width: 4.6cqw;
+    color: #6b7288;
+    font-size: 1.5cqw;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* Done, as in the finished frame. */
+.a-done .a-box {
+    border-color: #ffb454;
+    background: #ffb454;
+}
+
+.a-done .a-box svg {
+    stroke-dashoffset: 0;
+}
+
+.a-done .a-strike {
+    transform: none;
+}
+
+.a-done .a-name {
+    color: #737a91;
+}
+
+/*
+ * The phone is a size container of its own: inside it cqw are hundredths of the phone's width,
+ * so the whole phone grows as one when a small stage shows it alone.
+ */
+.a-phone {
+    z-index: 2;
+    left: 64%;
+    top: 6%;
+    width: 31%;
+    height: 110%;
+    container-type: inline-size;
+    overflow: hidden;
+    border: 0.8cqw solid #1e2230;
+    border-bottom: 0;
+    border-radius: min(10px, 2.4cqw) min(10px, 2.4cqw) 0 0;
+    background: #0c0f15;
+    box-shadow: -1.5cqw 1.5cqw 4cqw rgb(0 0 0 / 0.45);
+}
+
+.a-screen {
+    padding: 3.9cqw 6.5cqw;
+}
+
+.a-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 9.7cqw;
+    font-size: 4.8cqw;
+    font-weight: 600;
+}
+
+.a-status svg {
+    width: 14.2cqw;
+    fill: #e6e9f2;
+    stroke: #e6e9f2;
+}
+
+.a-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 11.6cqw;
+    margin-top: 5.2cqw;
+}
+
+.a-title {
+    display: block;
+    font-size: 11cqw;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.a-add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 11.6cqw;
+    height: 11.6cqw;
+    border: 1px solid #2c3244;
+    border-radius: 1.9cqw;
+    background: #151925;
+}
+
+.a-add svg {
+    width: 5.5cqw;
+    fill: none;
+    stroke: #e6e9f2;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+.a-date {
+    display: block;
+    margin: 1.3cqw 0 5.8cqw;
+    color: #8b92a8;
+    font-size: 4.9cqw;
+}
+
+.a-phone .a-row {
+    gap: 5.2cqw;
+    height: 21.3cqw;
+}
+
+.a-phone .a-box {
+    width: 8.4cqw;
+    height: 8.4cqw;
+}
+
+.a-phone .a-name {
+    font-size: 6.3cqw;
+}
+
+.a-meta {
+    margin-top: 1cqw;
+    color: #8b92a8;
+    font-size: 5cqw;
+}
+
+/* The mark a fingertip leaves, centred on what it touches. */
+.a-tap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 15cqw;
+    height: 15cqw;
+    translate: -50% -50%;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Game: platforms at night, coins, a flag. */
+
+.demo-game {
+    background: #0e1424;
+}
+
+.g-sky {
+    inset: 0;
+}
+
+.g-sky > * {
+    position: absolute;
+}
+
+.g-moon {
+    right: 12%;
+    top: 13%;
+    width: 7cqw;
+    height: 7cqw;
+    border-radius: 50%;
+    background: #e9e4d4;
+    box-shadow: inset -1.5cqw -0.5cqw 0 #cfc8b4;
+}
+
+.g-stars {
+    inset: 0;
+}
+
+.g-stars i {
+    position: absolute;
+    width: 0.4cqw;
+    height: 0.4cqw;
+    border-radius: 50%;
+    background: #4f5b82;
+}
+
+.g-hills {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 62%;
+}
+
+.g-far {
+    fill: #141c31;
+}
+
+.g-near {
+    fill: #18213a;
+}
+
+.g-platform {
+    bottom: -2%;
+    border-top: 1.1cqw solid #4a7d5f;
+    border-radius: 0.4cqw 0.4cqw 0 0;
+    background: #252f4c;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.g-flag {
+    left: 95%;
+    top: calc(67% - 14cqw);
+    width: 4cqw;
+    height: 14cqw;
+}
+
+.g-pole {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.5cqw;
+    height: 100%;
+    background: #b9c0d4;
+}
+
+.g-cloth {
+    position: absolute;
+    left: 0.5cqw;
+    top: 0.4cqw;
+    width: 3.4cqw;
+    height: 2.4cqw;
+    background: #e9e4d4;
+}
+
+.g-ledge {
+    bottom: auto;
+    height: 4.2cqw;
+    border-radius: 0.4cqw;
+    box-shadow: inset 0 -0.7cqw 0 #1c2440;
+}
+
+.g-coin {
+    width: 2.6cqw;
+    height: 2.6cqw;
+    /* Taken, in the finished frame. */
+    visibility: hidden;
+    opacity: 0;
+}
+
+.g-coin i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #ffb454;
+    box-shadow: inset 0 0 0 0.4cqw #df922f;
+}
+
+.g-figure {
+    z-index: 3;
+    left: 89%;
+    top: 58.2%;
+    width: 4cqw;
+    height: 5.5cqw;
+}
+
+.g-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.9cqw 0.9cqw 0.5cqw 0.5cqw;
+    background: #ff5d73;
+    box-shadow: inset 0 -0.8cqw 0 #d9485e;
+    transform-origin: 50% 100%;
+}
+
+.g-eye {
+    position: absolute;
+    right: 0.6cqw;
+    top: 1.2cqw;
+    width: 1.3cqw;
+    height: 1.6cqw;
+    border-radius: 0.4cqw;
+    background: #fff;
+}
+
+.g-eye::after {
+    content: "";
+    position: absolute;
+    right: 0.15cqw;
+    top: 0.4cqw;
+    width: 0.6cqw;
+    height: 0.8cqw;
+    border-radius: 0.2cqw;
+    background: #1a1d29;
+}
+
+.g-hud {
+    left: 3.5%;
+    right: 3.5%;
+    top: 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #e9e4d4;
+    font-family: "Cascadia Mono", ui-monospace, Consolas, monospace;
+    font-size: 2.8cqw;
+    font-variant-numeric: tabular-nums;
+}
+
+.g-count {
+    display: flex;
+    align-items: center;
+    gap: 0.6cqw;
+    transform-origin: 0 50%;
+}
+
+.g-count svg {
+    width: 2.8cqw;
+    fill: #ffb454;
+    stroke: #b9772a;
+    stroke-width: 1.2;
+}
+
+.g-level {
+    color: #8b92a8;
+}
+
+.g-fade {
+    z-index: 6;
+    inset: 0;
+    background: #0e1424;
+    opacity: 0;
+}
+
+/*
+ * A stage under 480 px wide: a phone, or two columns on a tablet. Each scene is laid out again so
+ * nothing that carries meaning is cut, and its small print stays at 7 px or more.
+ */
+@container stage (max-width: 479.98px) {
+    .demo-canvas {
+        --layout: narrow;
+    }
+
+    /* Website: larger, cropped at the right through the picture; the menu goes. */
+    .demo-website .demo-canvas {
+        --zoom: 1.25;
+        --focus-y: 0.45;
+    }
+
+    .demo-website .w-nav {
+        display: none;
+    }
+
+    .demo-website .w-copy {
+        top: 11.5cqw;
+    }
+
+    .demo-website .w-kicker {
+        font-size: 1.7cqw;
+    }
+
+    /* Extension: larger, with the window moved into the right part the stage shows. */
+    .demo-extension .demo-canvas {
+        --zoom: 1.25;
+        --focus-x: 1;
+    }
+
+    .demo-extension .x-window {
+        left: 21%;
+        width: 77%;
+    }
+
+    .demo-extension .x-page {
+        padding: 5cqw 0 0 5cqw;
+    }
+
+    .demo-extension .x-heading {
+        font-size: 3.2cqw;
+    }
+
+    .demo-extension .x-lines {
+        width: 30cqw;
+    }
+
+    .demo-extension .x-popup {
+        width: 38cqw;
+    }
+
+    .demo-extension .x-cells {
+        grid-template-columns: 1.15fr 1fr;
+    }
+
+    .demo-extension .x-cell:nth-child(3) {
+        display: none;
+    }
+
+    .demo-extension .x-label,
+    .demo-extension .x-version {
+        font-size: 1.7cqw;
+    }
+
+    /* App: the phone alone, larger and centred. */
+    .demo-app .a-web {
+        display: none;
+    }
+
+    .demo-app .a-phone {
+        left: 27%;
+        width: 46%;
+        border-width: 1.2cqw;
+    }
+
+    /* Only whole rows: the larger phone has room for three above the stage's edge. */
+    .demo-app .a-phone .a-list {
+        max-height: calc(3 * 21.3cqw);
+    }
+}

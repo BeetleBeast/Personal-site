@@ -7,7 +7,8 @@ export class TextSplit {
      * no aria-label on the paragraph, no aria-hidden on the words.
      */
     static words(paragraph: Element): Element[] {
-        return SplitText.create(paragraph, { type: 'words', aria: 'none' }).words
+        // Spans: a div is not allowed inside a paragraph, and reads as a block of its own.
+        return SplitText.create(paragraph, { type: 'words', aria: 'none', tag: 'span' }).words
     }
 
     /** Headings only: SplitText names the heading with aria-label and hides the letters. */

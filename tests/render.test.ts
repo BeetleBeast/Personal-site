@@ -38,7 +38,7 @@ test('opening a box shows its pictures and text', () => {
     const d = dialog()
     expect(d.open).toBe(true)
     expect(d.textContent).toContain('Hermidata')
-    expect(d.querySelectorAll('img')).toHaveLength(6)
+    expect(d.querySelectorAll('.thumbs img')).toHaveLength(6)
 })
 
 test('a half-hidden box reached by keyboard is scrolled into the row', () => {
@@ -65,7 +65,8 @@ test('the close button closes, and the next box replaces what was shown', () => 
     open('marik')
     expect(dialog().textContent).toContain('Marik')
     expect(dialog().textContent).not.toContain('Hermidata')
-    expect(dialog().querySelectorAll('img')).toHaveLength(2)
+    expect(dialog().querySelectorAll('.thumbs img')).toHaveLength(0)
+    expect(dialog().querySelector('canvas.cover')).not.toBeNull()
     expect(dialog().querySelectorAll('a')).toHaveLength(0)
 })
 
@@ -77,9 +78,12 @@ test('each box is named after its project, not its picture', () => {
     }
 })
 
-test('each skill has its own drawing, hidden from screen readers', () => {
-    const drawings = [...root.querySelectorAll('.skill svg')]
-    expect(drawings).toHaveLength(4)
-    for (const drawing of drawings) expect(drawing.getAttribute('aria-hidden')).toBe('true')
-    expect(new Set(drawings.map(d => d.getAttribute('data-drawing'))).size).toBe(4)
+test('each skill has its own scene, one picture to a screen reader', () => {
+    const scenes = [...root.querySelectorAll('.skill .demo')]
+    expect(scenes).toHaveLength(4)
+    for (const scene of scenes) {
+        expect(scene.getAttribute('role')).toBe('img')
+        expect(scene.querySelector('.demo-stage')!.getAttribute('aria-hidden')).toBe('true')
+    }
+    expect(new Set(scenes.map(scene => scene.getAttribute('data-demo'))).size).toBe(4)
 })

@@ -12,55 +12,9 @@ const [slug, url] = process.argv.slice(2)
 /**
  * Per project: the steps that reach a screen worth showing.
  * A step is { click }, { press }, { tap }, { hold, ms }, { down }, { up }, { mouse: [x, y] }, { move: [x, y] },
- * { hash }, { seekDoor }, { wait } or { shot }.
+ * { hash }, { wait } or { shot }. The three games have drawn covers instead of screenshots.
  */
 const plans = {
-    'gatch-tower': {
-        // Random events roll below 0.5; a fixed roll keeps the unfinished test event out of the picture.
-        init: 'Math.random = () => 0.75',
-        steps: [
-            { click: 'text=Start a new game' },
-            { click: "button:has-text('Next')" },
-            { click: "button:has-text('Next')" },
-            { click: "button:has-text('Piercing blue')" },
-            { click: "button:has-text('cascading waves')" },
-            { click: "button:has-text('Olive-toned')" },
-            { click: "button:has-text('Lean and athletic')" },
-            { click: "button:has-text('Weathered and worn')" },
-            { click: "button:has-text('Feminine')" },
-            { click: "button:has-text('Next')" },
-            { click: "button:has-text('Next')" },
-            { wait: 2500 },
-            { shot: true },
-            { click: "button:has-text('The Mossy Passage')" },
-            { click: "button:has-text('Confront the cave crawler')" },
-            { wait: 1500 },
-            { shot: true },
-        ],
-    },
-    // The seeded map: the start room, then through its door and along the corridors to a junction.
-    // Walls stop the player, so each leg is held a little longer than it needs.
-    'project-b': {
-        steps: [
-            { click: 'text=Start seeded game' },
-            { wait: 1500 },
-            { move: [1200, 100] },
-            { wait: 200 },
-            { shot: true },
-            { move: [900, 0] },
-            { seekDoor: { below: 110 } },
-            { tap: 'KeyE' },
-            { hold: 'KeyW', ms: 1500 },
-            { hold: 'KeyD', ms: 2000 },
-            { hold: 'KeyW', ms: 3500 },
-            { hold: 'KeyA', ms: 1000 },
-            { hold: 'KeyW', ms: 2500 },
-            { hold: 'KeyA', ms: 400 },
-            { move: [0, 400] },
-            { wait: 200 },
-            { shot: true },
-        ],
-    },
     // The board first, then the dashboard; the API answers come from tasktracker-fixtures.json.
     tasktracker: {
         steps: [
@@ -72,77 +26,6 @@ const plans = {
             { shot: true },
         ],
     },
-    // The cave is generated from Math.random; a seeded one gives the same open cave every time.
-    marik: {
-        init: `(() => {
-            let a = 2654435761 >>> 0
-            Math.random = () => {
-                a = (a + 0x6d2b79f5) | 0
-                let t = Math.imul(a ^ (a >>> 15), 1 | a)
-                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-                return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-            }
-        })()`,
-        steps: [
-            { wait: 800 },
-            { down: 'KeyD' },
-            { wait: 600 },
-            { press: 'Space' },
-            { wait: 300 },
-            { shot: true },
-            { wait: 600 },
-            { press: 'Space' },
-            { wait: 1100 },
-            { down: 'KeyE' },
-            { wait: 300 },
-            { shot: true },
-            { up: 'KeyE' },
-            { up: 'KeyD' },
-        ],
-    },
-}
-
-/** Where the player (blue) and the nearest door (brown) are on screen, read from a screenshot. */
-async function locate(page) {
-    const png = (await page.screenshot()).toString('base64')
-    return page.evaluate(async (png) => {
-        const image = new Image()
-        image.src = `data:image/png;base64,${png}`
-        await image.decode()
-        const canvas = new OffscreenCanvas(image.width, image.height)
-        const ctx = canvas.getContext('2d')
-        ctx.drawImage(image, 0, 0)
-        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-        const sum = { player: [0, 0, 0], door: [0, 0, 0] }
-        for (let i = 0; i < data.length; i += 4) {
-            const [r, g, b] = [data[i], data[i + 1], data[i + 2]]
-            const x = (i / 4) % canvas.width
-            const y = Math.floor(i / 4 / canvas.width)
-            const which = r < 10 && g < 10 && b >= 100 ? 'player' : r === 95 && g === 47 && b === 14 ? 'door' : null
-            if (which) sum[which] = [sum[which][0] + x, sum[which][1] + y, sum[which][2] + 1]
-        }
-        const centre = ([x, y, n]) => (n ? [x / n, y / n] : null)
-        return { player: centre(sum.player), door: centre(sum.door) }
-    }, png)
-}
-
-/** Walks the player to a point just below the door on screen, in short key presses. */
-async function seekDoor(page, below) {
-    for (let tries = 0; tries < 60; tries++) {
-        const { player, door } = await locate(page)
-        if (!player || !door) throw new Error('seekDoor: player or door not on screen')
-        const dx = door[0] - player[0]
-        const dy = door[1] + below - player[1]
-        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return
-        const keys = []
-        if (Math.abs(dx) >= 12) keys.push(dx > 0 ? 'KeyD' : 'KeyA')
-        if (Math.abs(dy) >= 12) keys.push(dy > 0 ? 'KeyS' : 'KeyW')
-        for (const key of keys) await page.keyboard.down(key)
-        await page.waitForTimeout(Math.min(250, Math.max(30, Math.max(Math.abs(dx), Math.abs(dy)) * 1.5)))
-        for (const key of keys) await page.keyboard.up(key)
-        await page.waitForTimeout(80)
-    }
-    throw new Error('seekDoor: did not reach the door')
 }
 
 /** The fixtures, with {{today}}, {{today+3}} and {{today-2}} turned into dates relative to today. */
@@ -269,7 +152,6 @@ try {
             await page.keyboard.up(step.hold)
         }
         if (step.hash) await page.evaluate((hash) => { location.hash = hash }, step.hash)
-        if (step.seekDoor) await seekDoor(page, step.seekDoor.below)
         if (step.wait) await page.waitForTimeout(step.wait)
         if (step.shot) {
             const path = join(out, `${++shot}.jpg`)

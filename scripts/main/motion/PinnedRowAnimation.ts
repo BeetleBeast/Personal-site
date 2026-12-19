@@ -5,9 +5,10 @@ import type { DotCircle } from '../circle/DotCircle'
 import { Animation } from './Animation'
 import { CardFloatAnimation } from './CardFloatAnimation'
 import { CardTiltAnimation } from './CardTiltAnimation'
+import { CirclePathAnimation } from './CirclePathAnimation'
 import { CirclePainter } from './CirclePainter'
 import { HeadingAnimation } from './HeadingAnimation'
-import { MotionRules, type CircleStop } from './MotionRules'
+import { MotionRules } from './MotionRules'
 import { TextSplit } from './TextSplit'
 
 /** Projects, wide screens: the section stays, the row moves with the scroll, the circle crosses it. */
@@ -40,7 +41,7 @@ export class PinnedRowAnimation extends Animation {
         this.include(new CardFloatAnimation(cards, section, pin))
         this.include(new CardTiltAnimation(cards))
         this.followFocus(pin)
-        this.moveCircle(pin)
+        this.colourCircle(pin)
     }
 
     private viewport(): number {
@@ -68,12 +69,15 @@ export class PinnedRowAnimation extends Animation {
         const { section, track } = this
         const row = gsap.timeline({
             scrollTrigger: {
+                id: CirclePathAnimation.ROW,
                 trigger: section,
                 start: 'top top',
                 end: () => `+=${this.distance()}`,
                 pin: true,
                 scrub: 0.6,
-                invalidateOnRefresh: true,
+                // Takes the new row length after a resize. Not invalidateOnRefresh: that left every
+                // entrance from here down without its start state until it played.
+                onRefresh: self => { self.animation!.invalidate() },
             },
         })
         row.to(track, { x: () => -this.distance(), ease: 'none' }, 0)
@@ -128,37 +132,11 @@ export class PinnedRowAnimation extends Animation {
         this.onUndo(() => this.track.removeEventListener('focusin', onFocus))
     }
 
-    /** The circle follows a path down the page, crossing the row while it moves, and wears each box's colour. */
-    private moveCircle(pin: ScrollTrigger): void {
-        let stops: CircleStop[] = []
-        const measure = () => {
-            const height = window.innerHeight
-            const top = (selector: string) => (document.querySelector(selector)?.getBoundingClientRect().top ?? 0) + window.scrollY
-            const max = ScrollTrigger.maxScroll(window)
-            const wanted: CircleStop[] = [
-                { at: 0, x: 0.5, y: 0.46, radius: 0.4 },
-                { at: pin.start, x: 0.78, y: 0.56, radius: 0.36 },
-                { at: pin.end, x: 0.22, y: 0.56, radius: 0.36 },
-                { at: top('#skills') - height * 0.15, x: 0.5, y: 0.52, radius: 0.48 },
-                { at: max, x: 0.5, y: 0.38, radius: 0.3 },
-            ]
-            let floor = 0
-            stops = wanted.map(stop => ({ ...stop, at: floor = Math.max(floor, stop.at) }))
-        }
-        measure()
-        ScrollTrigger.addEventListener('refresh', measure)
-        this.onUndo(() => ScrollTrigger.removeEventListener('refresh', measure))
-
-        const { circle, cards } = this
-        const painter = new CirclePainter(circle)
+    /** The circle wears each box's colour while the row passes. Its path is CirclePathAnimation's. */
+    private colourCircle(pin: ScrollTrigger): void {
+        const { cards } = this
+        const painter = new CirclePainter(this.circle)
         const follow = () => {
-            const target = MotionRules.circleAt(stops, window.scrollY)
-            const state = circle.state
-            const k = 1 - Math.pow(1 - 0.12, gsap.ticker.deltaRatio(60))
-            state.x += (target.x - state.x) * k
-            state.y += (target.y - state.y) * k
-            state.radius += (target.radius - state.radius) * k
-
             const scroll = window.scrollY
             const near = window.innerHeight * 0.5
             if (scroll < pin.start - near || scroll > pin.end + near) return painter.paint(MotionRules.HOME)

@@ -24,4 +24,11 @@ export class Dom {
         img.src = src
         return img
     }
+
+    /** Restarts a CSS animation: takes its class off, lets the browser notice, puts it back. */
+    static replay(element: HTMLElement, className: string): void {
+        element.classList.remove(className)
+        void element.offsetWidth
+        element.classList.add(className)
+    }
 }
