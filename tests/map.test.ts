@@ -68,3 +68,9 @@ test('one wheel gesture makes one flight', () => {
     for (let time = 30; time < 1500; time += 30) expect(wheel.push(80, time, true)).toBe(0)
     expect(wheel.push(-120, 2000, true)).toBe(-1)
 })
+
+test('each side leads to the neighbour there, and a project always has a way back on the left', () => {
+    const places = MapRules.places({ ...base, hasNow: true })
+    expect(MapRules.edges('home', places)).toEqual({ left: 'about', right: 'projects', up: 'now', down: 'contact' })
+    for (const { slug } of projects) expect(MapRules.edges(`projects/${slug}`, places).left).toBe('projects')
+})

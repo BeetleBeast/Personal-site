@@ -277,6 +277,93 @@ html[data-peek] {
     color: var(--bg);
 }
 
+/* Long thin buttons in the margin around a place, where only the neighbours peek in. */
+.edge-button {
+    position: fixed;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.edge-button[hidden] {
+    display: none;
+}
+
+.edge-button > * {
+    grid-area: 1 / 1;
+}
+
+.edge-button canvas {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    /* Only the label shows until it is reached for. */
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.edge-button span {
+    position: relative;
+    color: var(--muted);
+    text-shadow: 0 0 0.3em var(--bg), 0 0 1em var(--bg);
+    opacity: 0.6;
+    transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.edge-button:is(:hover, :focus-visible) canvas {
+    opacity: 0.6;
+}
+
+.edge-button:is(:hover, :focus-visible) span {
+    color: var(--text);
+    opacity: 1;
+}
+
+.edge-button:is([data-side="left"], [data-side="right"]) {
+    top: calc(50% - var(--map-bar) / 2);
+    width: clamp(2.5rem, 6vw, 5rem);
+    height: 62vh;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    translate: 0 -50%;
+}
+
+.edge-button:is([data-side="left"], [data-side="right"]) span {
+    writing-mode: vertical-rl;
+}
+
+.edge-button[data-side="left"] {
+    left: 0;
+}
+
+.edge-button[data-side="left"] span {
+    rotate: 180deg;
+}
+
+.edge-button[data-side="right"] {
+    right: 0;
+}
+
+.edge-button:is([data-side="up"], [data-side="down"]) {
+    left: 50%;
+    width: 46vw;
+    height: clamp(2rem, 6.5vh, 3.5rem);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    translate: -50% 0;
+}
+
+.edge-button[data-side="up"] {
+    top: 0;
+}
+
+.edge-button[data-side="down"] {
+    bottom: var(--map-bar);
+}
+
 .now-date {
     margin-bottom: 0.25rem;
 }

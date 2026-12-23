@@ -78,6 +78,18 @@ export class MapRules {
         return tour[tour.indexOf(from) + step] ?? null
     }
 
+    /** Where each side of the screen leads from a place; a side with nowhere to go is left out. */
+    static edges(from: PlaceId, places: readonly Place[]): Partial<Record<Direction, PlaceId>> {
+        const edges: Partial<Record<Direction, PlaceId>> = {}
+        for (const side of Object.keys(MapRules.STEPS) as Direction[]) {
+            const to = MapRules.neighbour(from, side, places)
+            if (to) edges[side] = to
+        }
+        // The projects stand in their own column, so most have no neighbour towards the boxes.
+        if (from.startsWith('projects/')) edges.left = 'projects'
+        return edges
+    }
+
     static parent(id: PlaceId): PlaceId | null {
         if (id === 'home') return null
         return id.startsWith('projects/') ? 'projects' : 'home'

@@ -240,3 +240,18 @@ test('a peeking neighbour is found by the map\'s own size, which leaves room for
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 990, clientY: 300 }))
     expect(location.hash).toBe('#projects')
 })
+
+const edge = (side: string) => document.querySelector<HTMLAnchorElement>(`.edge-button[data-side="${side}"]`)!
+
+test('buttons at the sides name their neighbour, fly there, and go with the map', () => {
+    start()
+    expect(edge('right').textContent).toBe('Projects')
+    expect(edge('right').getAttribute('aria-label')).toBe('Go to Projects')
+    edge('right').click()
+    expect(location.hash).toBe('#projects')
+    expect(edge('left').textContent).toBe('Home')
+    // Nothing above the projects, so no button there.
+    expect(edge('up').hidden).toBe(true)
+    motion!.stop()
+    expect(document.querySelector('.edge-button')).toBeNull()
+})

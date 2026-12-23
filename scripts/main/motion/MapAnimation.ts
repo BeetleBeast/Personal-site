@@ -5,6 +5,7 @@ import type { DotCircle } from '../circle/DotCircle'
 import { Arrival } from '../map/Arrival'
 import { Camera } from '../map/Camera'
 import { CardFlight } from '../map/CardFlight'
+import { EdgeButtons } from '../map/EdgeButtons'
 import { MapBuilder } from '../map/MapBuilder'
 import { MapInput } from '../map/MapInput'
 import { MapRules, type Place, type PlaceId } from '../map/MapRules'
@@ -19,6 +20,7 @@ export class MapAnimation extends Animation {
     private elements = new Map<PlaceId, HTMLElement>()
     private here: PlaceId = 'home'
     private camera!: Camera
+    private edges!: EdgeButtons
     private readonly painter: CirclePainter
     private readonly arrival: Arrival
     private readonly flight: CardFlight
@@ -43,6 +45,8 @@ export class MapAnimation extends Animation {
         this.onUndo(() => builder.revert())
         this.elements = builder.build()
 
+        this.edges = new EdgeButtons(this.places, () => this.circle.state.colour)
+        this.onUndo(() => this.edges.remove())
         this.camera = new Camera(main)
         this.onUndo(() => this.camera.revert())
         this.onUndo(() => this.arrival.revert())
@@ -86,6 +90,7 @@ export class MapAnimation extends Animation {
             if (link.dataset['to'] === id) link.setAttribute('aria-current', 'page')
             else link.removeAttribute('aria-current')
         }
+        this.edges.show(id)
         target.scrollTop = 0
 
         this.context.add(() => {

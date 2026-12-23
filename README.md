@@ -19,7 +19,7 @@ The source of my personal site, live at **[beetlebeast.eu](https://beetlebeast.e
 
 ## The page
 
-On a wide screen the page is one map that a camera flies across: home, projects (with a place for each one), what I can do, about me, now and contact. Project cards, the small map at the bottom, arrow keys, the mouse wheel and the peeking neighbours all move the camera, and each place has its own address, such as `beetlebeast.eu/#projects`. On a narrow screen, or with motion turned off, it is one scrolling page.
+On a wide screen the page is one map that a camera flies across: home, projects (with a place for each one), what I can do, about me, now and contact. Project cards, the long thin buttons at the sides, the small map at the bottom, arrow keys, the mouse wheel and the peeking neighbours all move the camera, and each place has its own address, such as `beetlebeast.eu/#projects`. On a narrow screen, or with motion turned off, it is one scrolling page.
 
 The scrolling page, from top to bottom:
 
@@ -210,7 +210,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 **`map/`**
 
 - `MapRules` holds where every place is and where a move leads; `WheelTravel` turns wheel events into single moves.
-- `MapBuilder` turns the sections into places, `Camera` moves them, `MapInput` handles keys, wheel and pointer, and `CardFlight` and `Arrival` carry things into view.
+- `MapBuilder` turns the sections into places, `Camera` moves them, `MapInput` handles keys, wheel and pointer, and `CardFlight` and `Arrival` carry things into view. `EdgeButtons` puts a button on each side that leads somewhere; `EdgeRibbon` draws the sphere pulled thin inside it.
 
 **`scenes/`**
 
@@ -218,7 +218,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 - `DemoScene` is the base of the small scenes: `WebsiteScene`, `ExtensionScene`, `AppScene`, `GameScene`.
 - `PlaybackGate` decides when a drawing or scene may move.
 
-**`circle/`**: `DotCircle`, `SphereGeometry`, `Colour`.
+**`circle/`**: `DotCircle`, `SphereGeometry`, `DotSprite`, `Colour`.
 
 ## Tests
 
