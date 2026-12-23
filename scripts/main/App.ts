@@ -1,9 +1,11 @@
 import { projects } from '../content/projects'
+import { site } from '../content/site'
 import { DotCircle } from './circle/DotCircle'
 import { MotionController } from './motion/MotionController'
 import { AboutSection } from './ui/AboutSection'
 import { ContactSection } from './ui/ContactSection'
 import { Dom } from './ui/Dom'
+import { NowSection } from './ui/NowSection'
 import { OpeningSection } from './ui/OpeningSection'
 import { ProcessSection } from './ui/ProcessSection'
 import { ProjectDialog } from './ui/ProjectDialog'
@@ -64,6 +66,7 @@ export class App {
             this.row,
             this.skills,
             new AboutSection(),
+            ...(site.now.length > 0 ? [new NowSection(site.now)] : []),
             new ProcessSection(),
             new QuestionsSection(),
             new ContactSection(),

@@ -1,0 +1,71 @@
+import { gsap } from 'gsap'
+import { Dom } from '../ui/Dom'
+
+/** A copy of a card's picture travels between the card and the project's place as the camera flies. */
+export class CardFlight {
+    private copy: HTMLElement | null = null
+    private tween: gsap.core.Tween | null = null
+    /** The card's picture and the project's, out of sight while the copy stands for them. */
+    private hidden: HTMLElement[] = []
+
+    constructor(private readonly context: gsap.Context) {}
+
+    /** `from` as it is on screen now; `to` where it will be once the camera has arrived. */
+    fly(from: HTMLElement, to: HTMLElement, camera: { zoom: number, dx: number, dy: number }): void {
+        // Redirected on the way: the new flight leaves from where the copy is now.
+        const inFlight = this.copy?.getBoundingClientRect()
+        this.revert()
+        const copy = Dom.el('div', 'card-flight', ...[...from.children].map(child => CardFlight.copyOf(child)))
+        copy.setAttribute('aria-hidden', 'true')
+        document.body.append(copy)
+        this.copy = copy
+
+        const start = inFlight ?? from.getBoundingClientRect()
+        const end = CardFlight.arrivedRect(to, camera.zoom)
+        end.x += camera.dx
+        end.y += camera.dy
+        this.hidden = [from, to]
+        for (const element of this.hidden) element.style.visibility = 'hidden'
+        this.context.add(() => {
+            this.tween = gsap.fromTo(copy,
+                { x: start.left, y: start.top, width: start.width, height: start.height },
+                { ...end, duration: 1, ease: 'power3.inOut', onComplete: () => this.revert() })
+        })
+    }
+
+    revert(): void {
+        this.tween?.kill()
+        this.tween = null
+        this.copy?.remove()
+        this.copy = null
+        for (const element of this.hidden) {
+            element.style.removeProperty('visibility')
+            if (element.getAttribute('style') === '') element.removeAttribute('style')
+        }
+        this.hidden = []
+    }
+
+    /** Where an element lands: its spot inside its place, with that place centred on screen. */
+    private static arrivedRect(element: HTMLElement, zoom: number): { x: number, y: number, width: number, height: number } {
+        const place = element.closest<HTMLElement>('[data-place]')!
+        const outer = place.getBoundingClientRect()
+        const inner = element.getBoundingClientRect()
+        const scale = zoom || 1
+        const world = place.parentElement
+        return {
+            x: ((world?.clientWidth || window.innerWidth) - place.offsetWidth) / 2 + (inner.left - outer.left) / scale,
+            y: ((world?.clientHeight || window.innerHeight) - place.offsetHeight) / 2 + (inner.top - outer.top) / scale,
+            width: inner.width / scale,
+            height: inner.height / scale,
+        }
+    }
+
+    /** A canvas is copied empty, so its picture is drawn across. */
+    private static copyOf(node: Element): Element {
+        const copy = node.cloneNode(true) as Element
+        if (node instanceof HTMLCanvasElement && copy instanceof HTMLCanvasElement && node.width > 0) {
+            copy.getContext('2d')?.drawImage(node, 0, 0)
+        }
+        return copy
+    }
+}

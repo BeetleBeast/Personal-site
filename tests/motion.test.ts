@@ -2,7 +2,6 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { projects } from '../scripts/content/projects'
 import { site } from '../scripts/content/site'
 import type { DotCircle } from '../scripts/main/circle/DotCircle'
 import { App } from '../scripts/main/App'
@@ -16,17 +15,6 @@ test('modes', () => {
     expect(MotionRules.mode(true, 1600)).toBe('still')
     expect(MotionRules.mode(false, 799)).toBe('swipe')
     expect(MotionRules.mode(false, 800)).toBe('full')
-})
-
-test('row travel', () => {
-    expect(MotionRules.trackDistance(3000, 1000)).toBe(2000)
-    expect(MotionRules.trackDistance(800, 1000)).toBe(0)
-})
-
-test('focused box is brought into view', () => {
-    expect(MotionRules.scrollForCard(0, 400, 1000, 2000, 500)).toBe(500)
-    expect(MotionRules.scrollForCard(1200, 400, 1000, 2000, 500)).toBe(1400)
-    expect(MotionRules.scrollForCard(2600, 400, 1000, 2000, 500)).toBe(2500)
 })
 
 test('the circle follows its path between stops and holds at both ends', () => {
@@ -132,7 +120,7 @@ test('split paragraphs stay readable to screen readers', () => {
 })
 
 test('a motion error mid-setup leaves the page as it was, every box reachable', () => {
-    device(false, 1280)
+    device(false, 390)
     // Fails after the pin and the row tween already exist.
     vi.spyOn(ScrollTrigger, 'addEventListener').mockImplementation(() => { throw new Error('boom') })
     const circle = fakeCircle()
@@ -150,7 +138,7 @@ test('a motion error mid-setup leaves the page as it was, every box reachable', 
 })
 
 test('a throw in the last animation undoes every animation before it', () => {
-    device(false, 1280)
+    device(false, 390)
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(PopupAnimation.prototype, 'mount').mockImplementation(() => { throw new Error('boom') })
     const circle = fakeCircle()
@@ -169,7 +157,7 @@ test('a throw in the last animation undoes every animation before it', () => {
 })
 
 test('opening a popup without thumbnails gives GSAP nothing missing to warn about', async () => {
-    device(false, 1280)
+    device(false, 390)
     startMotion(fakeCircle())
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
@@ -181,67 +169,14 @@ test('opening a popup without thumbnails gives GSAP nothing missing to warn abou
     expect(warn).not.toHaveBeenCalled()
 })
 
-test('undoing full motion leaves no transform, pin or split behind', () => {
+test('undoing full motion leaves no transform, map or split behind', () => {
     device(false, 1280)
     startMotion(fakeCircle())
-    expect(document.querySelector('.pin-spacer')).not.toBeNull()
+    expect(document.querySelector('.corner-map')).not.toBeNull()
     stopMotion()
-    expect(document.querySelector('.pin-spacer')).toBeNull()
+    expect(document.querySelector('.corner-map')).toBeNull()
     expect(document.querySelector('.char')).toBeNull()
     for (const node of document.querySelectorAll<HTMLElement>('main *')) expect(`${node.className} ${node.style.transform}`).toBe(`${node.className} `)
-})
-
-/** A 1000 px wide screen and a row of 480 px boxes: happy-dom has no layout of its own. */
-function layOutRow(): void {
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000)
-    document.querySelector<HTMLElement>('.track')!.style.paddingRight = '0px'
-    document.querySelectorAll<HTMLElement>('.card').forEach((card, i) => {
-        Object.defineProperty(card, 'offsetLeft', { configurable: true, value: i * 500 })
-        Object.defineProperty(card, 'offsetWidth', { configurable: true, value: 480 })
-    })
-}
-
-/** Scrolls to this share of the pin and lets one frame pass. */
-function scrollAlongPin(progress: number): void {
-    const pin = ScrollTrigger.getAll().find(trigger => trigger.pin)!
-    window.scrollTo(0, pin.start + (pin.end - pin.start) * progress)
-    ScrollTrigger.update()
-    gsap.ticker.tick()
-}
-
-/** The circle's colour once its fade has ended, as #rrggbb. */
-function settledColour(circle: ReturnType<typeof fakeCircle>): string {
-    for (const tween of gsap.getTweensOf(circle.state)) tween.progress(1)
-    const colour = circle.state.colour
-    if (colour.startsWith('#')) return colour
-    return `#${colour.match(/[\d.]+/g)!.slice(0, 3).map(part => Math.round(Number(part)).toString(16).padStart(2, '0')).join('')}`
-}
-
-test('every project gives the circle its colour as the pinned row passes, in order', () => {
-    device(false, 1280)
-    layOutRow()
-    const circle = fakeCircle()
-    startMotion(circle)
-
-    const seen: string[] = []
-    for (let step = 0; step <= 40; step++) {
-        scrollAlongPin(step / 40)
-        const colour = settledColour(circle)
-        if (colour !== seen.at(-1)) seen.push(colour)
-    }
-    expect(seen).toEqual(projects.map(project => project.colour))
-})
-
-test('the boxes keep floating until the pin ends', () => {
-    device(false, 1280)
-    layOutRow()
-    startMotion(fakeCircle())
-    const float = gsap.getTweensOf(document.querySelector('.card')!).find(tween => tween.repeat() === -1)!
-
-    for (const progress of [0.1, 0.5, 0.95]) {
-        scrollAlongPin(progress)
-        expect(float.paused()).toBe(false)
-    }
 })
 
 test('with motion, the line under the name shows one word at a time; screen readers keep the sentence', () => {

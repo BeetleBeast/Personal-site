@@ -14,6 +14,24 @@ export interface ProjectImage {
 /** A moving drawing shown in place of pictures: a tower, rooms under a sight cone, a cave. */
 export type CoverKind = 'tower' | 'sight' | 'cave'
 
+export interface NowEntry {
+    /** As it should read: 'December 2026'. */
+    date: string
+    title: string
+    text: string
+}
+
+export interface TimelineEntry {
+    year: string
+    text: string
+}
+
+export interface ProjectStory {
+    problem: string
+    hard: string
+    solved: string
+}
+
 export interface Project {
     slug: Slug
     name: string
@@ -27,4 +45,6 @@ export interface Project {
     cover?: CoverKind
     images: ProjectImage[]
     links: ProjectLink[]
+    /** How it was built; shown only when written. */
+    story?: ProjectStory
 }

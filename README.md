@@ -19,7 +19,9 @@ The source of my personal site, live at **[beetlebeast.eu](https://beetlebeast.e
 
 ## The page
 
-From top to bottom:
+On a wide screen the page is one map that a camera flies across: home, projects (with a place for each one), what I can do, about me, now and contact. Project cards, the small map at the bottom, arrow keys, the mouse wheel and the peeking neighbours all move the camera, and each place has its own address, such as `beetlebeast.eu/#projects`. On a narrow screen, or with motion turned off, it is one scrolling page.
+
+The scrolling page, from top to bottom:
 
 1. **Opening.** My name and "I build websites / apps / browser extensions / games", in front of a large sphere of dots that follows you down the page.
 2. **Projects.** A row of boxes. A box opens a popup with pictures or a moving drawing, what the project is, its features, what it is built with, and links if it has any.
@@ -35,9 +37,11 @@ The page is currently set to **not taking clients**: a "closed" sign hangs over 
 
 | Device | What happens |
 |---|---|
-| 800 px wide or more | The project row stays in place and moves sideways as you scroll |
-| Narrower | You swipe the project row |
-| Motion turned off | Everything is shown still: the full sentence under the name, finished frames for the scenes and drawings, and the sphere drawn once |
+| 800 px wide or more | The map. A card opens its project's own place |
+| Narrower | A scrolling page; you swipe the project row, and a box opens a popup |
+| Motion turned off | A scrolling page with everything still: the full sentence under the name, finished frames for the scenes and drawings, and the sphere drawn once |
+
+In the map, scrolling inside a place scrolls it; scrolling past its end flies on to the next one. Arrow keys move to the neighbour in that direction and Escape goes one level up.
 
 Drawings and scenes only move while they are on screen, in a visible tab and not behind the popup. If an animation fails to start, all motion is undone and the page stays readable. Without JavaScript the page shows my name, one line about what I build, my email address and my GitHub.
 
@@ -97,7 +101,15 @@ Most of the words are plain data in two files:
 
 Some short lines are written in the classes in `scripts/main/ui/` instead, such as the headings "Projects" and "What I can do", the text of the contact section and the closed sign.
 
-**Taking clients or not:** set `takingClients` in `site.ts`. With `false`, a "closed" sign hangs over the four steps, the steps turn grey, and the contact section asks people to say hello. With `true`, the sign goes and the contact section asks them to ask for a website. The change shows once it is published.
+**Extra content,** each shown only once written:
+
+| Field | Where it shows |
+|---|---|
+| `site.now`: `{ date, title, text }` | A "Lately" recap section and place |
+| `site.about.timeline`: `{ year, text }` | Under "About me" |
+| `story` on a project: `{ problem, hard, solved }` | In that project's popup and place |
+
+**Taking clients or not:** set `takingClients` in `site.ts`. With `false`, a "closed" sign hangs over the four steps, the steps turn grey, and the contact section asks people to say hello. With `true`, the sign goes, the contact section asks them to ask for a website, and the map gets one place for the steps and one for the questions. While `false`, the map leaves those out. The change shows once it is published.
 
 **Keep these in step:**
 
@@ -165,12 +177,14 @@ scripts/
     App.ts              Puts the sections, popup, sphere and motion together
     ui/                 Sections, project boxes and popup
     motion/             Scroll and entrance animations
+    map/                The wide screen's map: places, camera and controls
     scenes/             Game drawings; demo/ has the four small scenes
     circle/             The dot sphere
     shared/             Small number helpers
 styles/
   main.css              The page
   demos.css             The four small scenes
+  map.css               The wide screen's map
 public/                 Copied as is: icons, link preview picture and project pictures
 tests/                  Vitest tests
 tools/                  The screenshot script and its sample data
@@ -191,7 +205,12 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 - `Animation` is the base: `mount()` sets it up, `revert()` puts the page back.
 - `MotionController` picks the animations for the screen width and motion setting, and sets them up again when either changes.
 - `MotionRules` holds the decisions that need no page: which mode, how far, where.
-- One class per effect: `OpeningAnimation`, `AboutAnimation`, `PinnedRowAnimation` (wide), `SwipeRowAnimation` (narrow), `SkillsAnimation`, `ProcessAnimation`, `QuestionsAnimation`, `ContactAnimation`, `PopupAnimation`, `CircleAnimation`, `CirclePathAnimation`, and the smaller `HeadingAnimation`, `CardFloatAnimation` and `CardTiltAnimation`. `CirclePainter` and `TextSplit` help them.
+- One class per effect: `OpeningAnimation`, `MapAnimation` (wide), and for the narrow scrolling page `SwipeRowAnimation`, `AboutAnimation`, `SkillsAnimation`, `ProcessAnimation`, `QuestionsAnimation`, `ContactAnimation`, `PopupAnimation`, `CircleAnimation`, `CirclePathAnimation`, and the smaller `HeadingAnimation`, `CardFloatAnimation` and `CardTiltAnimation`. `CirclePainter` and `TextSplit` help them.
+
+**`map/`**
+
+- `MapRules` holds where every place is and where a move leads; `WheelTravel` turns wheel events into single moves.
+- `MapBuilder` turns the sections into places, `Camera` moves them, `MapInput` handles keys, wheel and pointer, and `CardFlight` and `Arrival` carry things into view.
 
 **`scenes/`**
 
@@ -213,6 +232,9 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 | `images.test.ts` | Every project has a drawing or two pictures, and each listed picture exists |
 | `dialog.test.ts` | The popup |
 | `motion.test.ts` | The scroll and entrance motion (`motionFakes.ts` stands in for the device) |
+| `map.test.ts` | Where places are and where moves lead |
+| `mapMode.test.ts` | Moving around the map |
+| `content.test.ts` | The "Lately" recap and project stories |
 | `circle.test.ts` | The dot sphere |
 | `covers.test.ts` | The game drawings |
 | `demos.test.ts` | The small scenes |

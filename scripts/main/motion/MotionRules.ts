@@ -17,20 +17,6 @@ export class MotionRules {
         return width < MotionRules.NARROW ? 'swipe' : 'full'
     }
 
-    /** How far the row has to move for its last box to end in view. */
-    static trackDistance(trackWidth: number, viewportWidth: number): number {
-        return Math.max(0, trackWidth - viewportWidth)
-    }
-
-    /**
-     * The page scroll position that centres a box of the pinned row, given the box's place in the row,
-     * how far the row travels, and where the pin starts. One pixel of scroll moves the row one pixel.
-     */
-    static scrollForCard(cardLeft: number, cardWidth: number, viewportWidth: number, distance: number, start: number): number {
-        const centred = cardLeft + cardWidth / 2 - viewportWidth / 2
-        return start + Math.min(distance, Math.max(0, centred))
-    }
-
     /** The circle between the stops around this scroll position, easing out of one into the next. */
     static circleAt(stops: readonly CircleStop[], scroll: number): { x: number, y: number, radius: number } {
         const first = stops[0]
