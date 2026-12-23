@@ -339,7 +339,7 @@ canvas.cover {
 }
 
 .card-open:hover .card-arrow {
-    transform: translate(2px, -2px);
+    transform: translateX(3px);
 }
 
 /* Gives the pointer tilt of a box its depth (CardTiltAnimation.ts). */

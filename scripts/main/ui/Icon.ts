@@ -12,9 +12,9 @@ export class Icon {
         return Icon.draw(10, 'M2 8l6-6M3 2h5v5', 1.4)
     }
 
-    /** A larger arrow pointing up and out, for the project boxes. */
-    static open(): SVGSVGElement {
-        return Icon.draw(18, 'M4 14L14 4M6 4h8v8', 1.75)
+    /** A larger arrow pointing straight on, for the project boxes: further in, not away. */
+    static forward(): SVGSVGElement {
+        return Icon.draw(18, 'M3 9h12M10 4l5 5-5 5', 1.75)
     }
 
     private static draw(size: number, path: string, strokeWidth: number): SVGSVGElement {

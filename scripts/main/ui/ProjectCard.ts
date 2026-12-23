@@ -31,7 +31,7 @@ export class ProjectCard {
         const { project } = this
         const [picture] = project.images
         const shot = this.cover ? [this.cover.element] : picture ? [Dom.picture(picture)] : []
-        const arrow = Dom.el('span', 'card-arrow', Icon.open())
+        const arrow = Dom.el('span', 'card-arrow', Icon.forward())
 
         const name = Dom.el('span', 'card-name', project.name)
         name.id = `card-name-${project.slug}`
