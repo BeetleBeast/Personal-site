@@ -1,9 +1,8 @@
 import type { Project } from '../../content/types'
 import { Cover } from './Cover'
 import { Dom } from './Dom'
-import { Gallery } from './Gallery'
 import { Icon } from './Icon'
-import { LinkRow } from './LinkRow'
+import { ProjectView } from './ProjectView'
 
 /**
  * The popup a project box opens: pictures on the left, what it is and does on the right.
@@ -62,24 +61,8 @@ export class ProjectDialog {
         close.setAttribute('aria-label', 'Close')
         close.addEventListener('click', () => this.close())
 
-        const title = Dom.el('h2', '', project.name)
-        title.id = 'project-dialog-title'
-
-        const info = Dom.el('div', 'info',
-            title,
-            Dom.el('p', 'kind', project.kind),
-            Dom.el('p', 'desc', project.blurb),
-            Dom.el('h3', '', 'Features'),
-            Dom.el('ul', 'features', ...project.features.map(feature => Dom.el('li', '', feature))),
-            Dom.el('h3', '', 'Built with'),
-            Dom.el('p', 'built', project.builtWith.join(', ')),
-        )
-        if (project.links.length > 0) info.append(new LinkRow(project.links).element)
-
-        // A game with a drawn cover shows it alone, in the same frame as a picture would be.
-        const pictures = this.cover
-            ? Dom.el('div', 'gallery', Dom.el('div', 'gallery-frame', this.cover.element))
-            : new Gallery(project.images).element
-        return Dom.el('div', 'popup', close, pictures, info)
+        const popup = ProjectView.build(project, this.cover, 'project-dialog-title')
+        popup.prepend(close)
+        return popup
     }
 }

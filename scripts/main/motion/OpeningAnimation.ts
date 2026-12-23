@@ -54,9 +54,12 @@ export class OpeningAnimation extends Animation {
                 .call(() => rotation.start(), undefined, '<0.2')
         }
 
+        // The map does not scroll.
+        if (this.mode === 'full') return
+
         // Scrolling away pulls the name apart and lets the line sink.
         const leave = { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: true }
-        const spread = this.mode === 'full' ? 0.5 : 0.25
+        const spread = 0.25
         const middle = (name.chars.length - 1) / 2
         gsap.to(name.chars, { xPercent: i => (i - middle) * 60 * spread, ease: 'none', scrollTrigger: leave })
         gsap.to(title, { opacity: 0, scale: 0.92, ease: 'none', scrollTrigger: leave })

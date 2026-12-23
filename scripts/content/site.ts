@@ -1,3 +1,5 @@
+import type { NowEntry, TimelineEntry } from './types'
+
 export const site: {
     name: string
     tagline: string
@@ -11,7 +13,9 @@ export const site: {
     github: string
     skills: readonly { title: string, text: string }[]
     /** `text` is the large opening lines; `more` the paragraphs under them; `stack` what I work with. */
-    about: { heading: string, text: string, more: readonly string[], stack: readonly { label: string, items: readonly string[] }[] }
+    about: { heading: string, text: string, more: readonly string[], stack: readonly { label: string, items: readonly string[] }[], timeline: readonly TimelineEntry[] }
+    /** What I worked on in the last few months. Empty leaves the section out. */
+    now: readonly NowEntry[]
     /** Having a website made, as numbered steps in order. */
     process: { heading: string, steps: readonly { title: string, text: string }[] }
     questions: { heading: string, items: readonly { question: string, answer: string }[] }
@@ -43,7 +47,16 @@ export const site: {
             { label: 'Back end', items: ['ASP.NET Core', 'SQL Server', 'REST APIs'] },
             { label: 'Tools', items: ['Vite', 'Vitest', 'Git', 'Capacitor'] },
         ],
+        timeline: [],
     },
+    now: [
+        { date: 'October to December 2026', title: 'Hermidata', text: 'Tags, new chapter feeds with covers, a redesigned library and a first-run guide, released up to version 0.31.' },
+        { date: 'November and December 2026', title: 'TaskTracker', text: 'Built from scratch: an API and web app with accounts and shared projects, an Android app, and three languages.' },
+        { date: 'October to December 2026', title: 'Gatch Tower', text: 'Moved to TypeScript, then gained saves, an inventory, new floors and turn-based combat on a hex grid.' },
+        { date: 'October to December 2026', title: 'Project B', text: 'Doors you can open, a head that turns to look, lamps, a torch and aiming.' },
+        { date: 'December 2026', title: 'Marik', text: 'Reworked the game loop, raycasting, gravity and jumping.' },
+        { date: 'December 2026', title: 'This site', text: 'Redesigned with moving scenes, and laid out as a map you travel across.' },
+    ],
     process: {
         heading: 'Having a website made',
         steps: [

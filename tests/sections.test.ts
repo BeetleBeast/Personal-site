@@ -49,9 +49,9 @@ function scrubbed(trigger: Element): gsap.core.Animation {
     return ScrollTrigger.getAll().find(scroll => scroll.trigger === trigger && scroll.vars.scrub)!.animation!
 }
 
-test('the page runs opening, projects, skills, about, process, questions, contact', () => {
+test('the page runs opening, projects, skills, about, now, process, questions, contact', () => {
     expect(all('main > section').map(section => section.id))
-        .toEqual(['opening', 'projects', 'skills', 'about', 'process', 'questions', 'contact'])
+        .toEqual(['opening', 'projects', 'skills', 'about', 'now', 'process', 'questions', 'contact'])
 })
 
 test('about me says it in my words', () => {
@@ -98,7 +98,7 @@ test('with motion turned off, nothing in either section is hidden, moved or spli
 })
 
 test('the about words brighten with the scroll, and a screen reader hears them all', () => {
-    startMotion(false, 1280)
+    startMotion(false, 390)
     const paragraph = find('#about p')
     const words = [...paragraph.children] as HTMLElement[]
 
@@ -122,7 +122,7 @@ test('the about words brighten with the scroll, and a screen reader hears them a
     expect(paragraph.children).toHaveLength(0)
 })
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px the line draws down through the steps, lighting each in turn`, () => {
         startMotion(false, width)
         const list = find('#process ol')
@@ -150,7 +150,7 @@ for (const width of [1280, 390]) {
     })
 }
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px the about words stay dimmed when the page is measured again`, () => {
         vi.spyOn(find('#about p'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 5000, 300, 300))
         for (const page of [document.documentElement, document.body]) {
@@ -169,7 +169,7 @@ for (const width of [1280, 390]) {
     })
 }
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px titles and texts of the steps wait unlit, also after the page is measured again`, () => {
         // Far below the screen: happy-dom has no layout of its own.
         vi.spyOn(find('#process ol'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 5000, 300, 300))
@@ -188,7 +188,7 @@ for (const width of [1280, 390]) {
     })
 }
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px the line can finish drawing on a screen too tall to scroll that far`, () => {
         const list = find('#process ol')
         // The steps sit just above the end of the page, so their usual end point cannot be reached.
@@ -222,7 +222,7 @@ function restBehind(circle: ReturnType<typeof fakeCircle>, id: string): { x: num
     return { x: circle.state.x, y: circle.state.y }
 }
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px the circle moves to its own spot behind each new section`, () => {
         // As if enough frames pass for the circle to arrive.
         vi.spyOn(gsap.ticker, 'deltaRatio').mockReturnValue(200)
@@ -248,7 +248,7 @@ for (const width of [1280, 390]) {
     })
 }
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
     test(`at ${width} px the circle holds its spot while the line draws`, () => {
         vi.spyOn(gsap.ticker, 'deltaRatio').mockReturnValue(200)
         layOutPage()

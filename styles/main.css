@@ -171,12 +171,14 @@ h1 {
     color: var(--muted);
 }
 
-.about-stack {
+.about-stack,
+.about-timeline {
     max-width: 40rem;
     margin: clamp(1rem, 3vw, 2rem) 0 0;
 }
 
-.about-stack > div {
+.about-stack > div,
+.about-timeline > div {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: 1rem;
@@ -184,13 +186,41 @@ h1 {
     border-top: 1px solid var(--line);
 }
 
-.about-stack dt {
+.about-stack dt,
+.about-timeline dt {
     font-weight: 700;
 }
 
-.about-stack dd {
+.about-stack dd,
+.about-timeline dd {
     margin: 0;
     color: var(--muted);
+}
+
+/* Lately: a recap of the last few months. */
+
+#now {
+    padding: var(--space) var(--gutter);
+}
+
+.now {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 2rem;
+    max-width: 62rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.now li {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+.now-date {
+    color: var(--muted);
+    font-size: 0.85rem;
 }
 
 /* Projects */
@@ -309,39 +339,12 @@ canvas.cover {
 }
 
 .card-open:hover .card-arrow {
-    transform: translate(2px, -2px);
+    transform: translateX(3px);
 }
 
-/* Wide screens with motion: the section stays put and the row is moved by the scroll (PinnedRowAnimation.ts). */
-
-[data-motion="full"] #projects {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 100vh;
-    padding-block: 2rem;
-    /* The row runs off the right edge without widening the page. */
-    overflow-x: clip;
-}
-
-[data-motion="full"] .track {
-    overflow: visible;
-    scroll-snap-type: none;
-}
-
-/* Short windows get smaller boxes, so a whole box fits in the height. */
+/* Gives the pointer tilt of a box its depth (CardTiltAnimation.ts). */
 [data-motion="full"] .card {
-    flex-basis: min(34rem, (100vh - 17rem) * 1.6);
-    /* Gives the pointer tilt of the box inside its depth. */
     perspective: 900px;
-}
-
-.row-progress {
-    height: 3px;
-    margin: 0.5rem var(--gutter) 0;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--project-colours));
-    transform-origin: left center;
 }
 
 /* What I can do */

@@ -7,9 +7,9 @@ import type { Animation } from './Animation'
 import { CircleAnimation } from './CircleAnimation'
 import { CirclePathAnimation } from './CirclePathAnimation'
 import { ContactAnimation } from './ContactAnimation'
+import { MapAnimation } from './MapAnimation'
 import { MotionRules, type MotionMode } from './MotionRules'
 import { OpeningAnimation, type IntroState } from './OpeningAnimation'
-import { PinnedRowAnimation } from './PinnedRowAnimation'
 import { PopupAnimation } from './PopupAnimation'
 import { ProcessAnimation } from './ProcessAnimation'
 import { QuestionsAnimation } from './QuestionsAnimation'
@@ -54,22 +54,23 @@ export class MotionController {
 
     /**
      * The animations for a mode, in the order they are set up. Add a new animation here, in page
-     * order: a ScrollTrigger below the pinned row has to be made after it. The circle comes first,
-     * as later ones read and move it, and its path last of those, as it reads the row's pin.
+     * order. The circle comes first, as later ones read and move it. Wide screens are a map and
+     * do not scroll; narrow ones scroll, and the circle's path comes last but the popup.
      */
     protected animations(mode: MotionMode, context: gsap.Context): Animation[] {
         const { circle } = this
         if (mode === 'still') return [new CircleAnimation(circle, mode)]
+        const opening = [new CircleAnimation(circle, mode), new OpeningAnimation(circle, mode, this.intro)]
+        if (mode === 'full') return [...opening, new MapAnimation(circle, context)]
         return [
-            new CircleAnimation(circle, mode),
-            new OpeningAnimation(circle, mode, this.intro),
-            mode === 'full' ? new PinnedRowAnimation(circle) : new SwipeRowAnimation(circle),
+            ...opening,
+            new SwipeRowAnimation(circle),
             new SkillsAnimation(),
             new AboutAnimation(),
             new ProcessAnimation(),
             new QuestionsAnimation(),
             new ContactAnimation(),
-            new CirclePathAnimation(circle, mode),
+            new CirclePathAnimation(circle),
             new PopupAnimation(context),
         ]
     }

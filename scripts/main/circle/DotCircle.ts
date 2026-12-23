@@ -1,5 +1,6 @@
 import { Maths } from '../shared/Maths'
 import { Colour, type Rgb } from './Colour'
+import { DotSprite } from './DotSprite'
 import { SphereGeometry, type Point3 } from './SphereGeometry'
 
 /** x, y: fraction of the viewport; radius: fraction of its smaller side; form: 0 scattered, 1 sphere. */
@@ -18,7 +19,6 @@ interface Dot {
     tint: number
 }
 
-const SPRITE = 64
 const STAGGER = 0.6
 const CAMERA = 3.4
 
@@ -45,7 +45,6 @@ export class DotCircle {
         this.context = canvas.getContext('2d')
         if (!this.context) return
 
-        for (const sprite of this.sprites) sprite.width = sprite.height = SPRITE
         this.resize()
         window.addEventListener('resize', () => {
             this.resize()
@@ -189,19 +188,7 @@ export class DotCircle {
             Colour.blend(this.rgb, white, 0.35),
             Colour.blend(this.rgb, white, 0.7),
         ]
-        shades.forEach((shade, i) => {
-            const context = this.sprites[i]!.getContext('2d')
-            if (!context) return
-            const half = SPRITE / 2
-            const gradient = context.createRadialGradient(half, half, 0, half, half, half)
-            gradient.addColorStop(0, Colour.rgba(Colour.blend(shade, white, 0.55), 1))
-            gradient.addColorStop(0.22, Colour.rgba(shade, 0.95))
-            gradient.addColorStop(0.38, Colour.rgba(shade, 0.24))
-            gradient.addColorStop(1, Colour.rgba(shade, 0))
-            context.clearRect(0, 0, SPRITE, SPRITE)
-            context.fillStyle = gradient
-            context.fillRect(0, 0, SPRITE, SPRITE)
-        })
+        shades.forEach((shade, i) => DotSprite.paint(this.sprites[i]!, shade))
     }
 
     private resize(): void {
