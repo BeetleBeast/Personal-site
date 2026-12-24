@@ -60,8 +60,15 @@ export class CardFlight {
         }
     }
 
-    /** A canvas is copied empty, so its picture is drawn across. */
+    /** A canvas is copied empty and a video back at its start, so the picture on them now is drawn across. */
     private static copyOf(node: Element): Element {
+        if (node instanceof HTMLVideoElement && node.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            const still = Dom.el('canvas', node.className)
+            still.width = node.videoWidth
+            still.height = node.videoHeight
+            still.getContext('2d')?.drawImage(node, 0, 0)
+            return still
+        }
         const copy = node.cloneNode(true) as Element
         if (node instanceof HTMLCanvasElement && copy instanceof HTMLCanvasElement && node.width > 0) {
             copy.getContext('2d')?.drawImage(node, 0, 0)

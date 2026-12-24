@@ -53,7 +53,7 @@ export const site: {
         { date: 'October to December 2026', title: 'Hermidata', text: 'Tags, new chapter feeds with covers, a redesigned library and a first-run guide, released up to version 0.31.' },
         { date: 'November and December 2026', title: 'TaskTracker', text: 'Built from scratch: an API and web app with accounts and shared projects, an Android app, and three languages.' },
         { date: 'October to December 2026', title: 'Gatch Tower', text: 'Moved to TypeScript, then gained saves, an inventory, new floors and turn-based combat on a hex grid.' },
-        { date: 'October to December 2026', title: 'Project B', text: 'Doors you can open, a head that turns to look, lamps, a torch and aiming.' },
+        { date: 'October to December 2026', title: 'Umbrik', text: 'Turned into a stealth heist: a drone to scout with, a map to plan on, guards that raise the alarm, and a new neon look.' },
         { date: 'December 2026', title: 'Marik', text: 'Reworked the game loop, raycasting, gravity and jumping.' },
         { date: 'December 2026', title: 'This site', text: 'Redesigned with moving scenes, and laid out as a map you travel across.' },
     ],

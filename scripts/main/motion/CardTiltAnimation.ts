@@ -17,7 +17,7 @@ export class CardTiltAnimation extends Animation {
 
     private tilt(card: HTMLElement): void {
         const button = card.querySelector<HTMLElement>('.card-open')
-        const img = card.querySelector<HTMLElement>('.card-shot img')
+        const img = card.querySelector<HTMLElement>('.card-shot :is(img, video)')
         if (!button) return
         const ease = { duration: 0.6, ease: 'power3.out' }
         const turnX = gsap.quickTo(button, 'rotationX', ease)

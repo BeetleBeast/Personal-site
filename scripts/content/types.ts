@@ -1,4 +1,4 @@
-export type Slug = 'hermidata' | 'tasktracker' | 'gatch-tower' | 'project-b' | 'marik'
+export type Slug = 'hermidata' | 'tasktracker' | 'gatch-tower' | 'umbrik' | 'marik'
 
 export interface ProjectLink {
     label: string
@@ -9,6 +9,8 @@ export interface ProjectImage {
     /** Relative to the site root, without a leading slash. */
     src: string
     alt: string
+    /** A short silent recording that plays in the picture's place, relative like `src`. `src` is its first frame. */
+    video?: string
 }
 
 /** A moving drawing shown in place of pictures: a tower, rooms under a sight cone, a cave. */

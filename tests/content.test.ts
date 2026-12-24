@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { projects } from '../scripts/content/projects'
 import { site } from '../scripts/content/site'
 import { App } from '../scripts/main/App'
+import { Gallery } from '../scripts/main/ui/Gallery'
 import { NowSection } from '../scripts/main/ui/NowSection'
 import { ProjectView } from '../scripts/main/ui/ProjectView'
 
@@ -30,8 +31,8 @@ test('recap entries are listed under Lately', () => {
 })
 
 test('a story is shown only for a project that has one', () => {
-    expect(ProjectView.build(projects[0]!, null, 't').textContent).not.toContain('The hard part')
-    const told = ProjectView.build({ ...projects[0]!, story: { problem: 'P', hard: 'H', solved: 'S' } }, null, 't')
+    expect(ProjectView.build(projects[0]!, new Gallery([]), 't').textContent).not.toContain('The hard part')
+    const told = ProjectView.build({ ...projects[0]!, story: { problem: 'P', hard: 'H', solved: 'S' } }, new Gallery([]), 't')
     expect(told.textContent).toContain('The hard part')
     expect(told.querySelector('h2')!.id).toBe('t')
 })

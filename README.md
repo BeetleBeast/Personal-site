@@ -52,14 +52,14 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 | Hermidata | Browser extension for Chrome and Firefox | Pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
 | TaskTracker | Self-hosted web and Android app | Pictures | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
 | Gatch Tower | Story game | Drawing of a tower | [GitHub](https://github.com/BeetleBeast/Gatch_Tower) |
-| Project B (working title) | Top-down shooter | Drawing of rooms under a sight cone | None, it is private |
+| Umbrik | Stealth heist game | Recordings of the game and pictures | None, it is private |
 | Marik | Exploration game | Drawing of a cave | None, it is private |
 
 ## Built with
 
 - **TypeScript** and **Vite**, as a static page. There is no server, database or UI framework.
 - **GSAP**, with ScrollTrigger and SplitText, for the scroll motion and the small scenes.
-- **Canvas** for the dot sphere and the three game drawings; HTML, CSS and SVG for the scenes.
+- **Canvas** for the dot sphere and the two game drawings; HTML, CSS and SVG for the scenes.
 - **Vitest** with happy-dom for the tests.
 - **playwright-core**, only to take project screenshots.
 
@@ -140,7 +140,7 @@ No command makes these two PNGs, so remake them by hand when their source change
 
 1. Add its slug to `Slug` in `scripts/content/types.ts`.
 2. Give it pictures or a drawing:
-   - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`.
+   - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`. A picture can also get a `video`: a short silent looping MP4 of the same size, with its first frame as the picture. It plays on the box and in the large frame, and with motion off the picture stays.
    - **Drawing:** set `cover` to `'tower'`, `'sight'` or `'cave'`, or [add a new one](#add-a-drawing-for-a-game), and leave `images: []`.
 3. Add an entry to `scripts/content/projects.ts`: `slug`, `name`, `kind`, `colour` (`#rrggbb`), `blurb`, `features` (at least four), `builtWith`, `images` with alt text, and `links`. A private project gets `links: []`. The order of the list is the order of the boxes, and the first picture is the one on the box.
 4. In `tests/render.test.ts`, add the slug to the expected list of boxes, and to the private list if it is private.
@@ -198,7 +198,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 - `Section` is the base of the seven sections: `OpeningSection`, `ProjectsSection`, `SkillsSection`, `AboutSection`, `ProcessSection`, `QuestionsSection`, `ContactSection`.
 - `ProjectCard` is one box. `ProjectDialog` is the popup, one `<dialog>` refilled per project.
-- `Gallery` (large picture and thumbnails), `LinkRow`, `Cover` (a game's drawing), `ClosedSign`, `RotatingTagline`, `Icon`, `Dom`.
+- `Gallery` (large picture and thumbnails), `Clip` (a looping recording), `LinkRow`, `Cover` (a game's drawing), `ClosedSign`, `RotatingTagline`, `Icon`, `Dom`.
 
 **`motion/`**
 
@@ -216,7 +216,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 - `CanvasScene` is the base of the drawings: `TowerCover`, `SightCover` (with its `RoomMap`) and `CaveCover`. `SeededRandom` makes their rooms and walls come out the same on every visit.
 - `DemoScene` is the base of the small scenes: `WebsiteScene`, `ExtensionScene`, `AppScene`, `GameScene`.
-- `PlaybackGate` decides when a drawing or scene may move.
+- `PlaybackGate` decides when a drawing, scene or recording may move.
 
 **`circle/`**: `DotCircle`, `SphereGeometry`, `DotSprite`, `Colour`.
 
@@ -231,6 +231,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 | `clients.test.ts` | The page with `takingClients` on and off |
 | `images.test.ts` | Every project has a drawing or two pictures, and each listed picture exists |
 | `dialog.test.ts` | The popup |
+| `clip.test.ts` | When recordings play and stop, on the box and in the popup |
 | `motion.test.ts` | The scroll and entrance motion (`motionFakes.ts` stands in for the device) |
 | `map.test.ts` | Where places are and where moves lead |
 | `mapMode.test.ts` | Moving around the map |
