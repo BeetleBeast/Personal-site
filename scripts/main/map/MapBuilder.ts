@@ -1,6 +1,5 @@
 import { projects } from '../../content/projects'
 import type { Project } from '../../content/types'
-import { Cover } from '../ui/Cover'
 import { Dom } from '../ui/Dom'
 import { ProjectView } from '../ui/ProjectView'
 import { MapRules, type Place, type PlaceId } from './MapRules'
@@ -50,19 +49,17 @@ export class MapBuilder {
     }
 
     private project(project: Project): HTMLElement {
-        const cover = project.cover ? new Cover(project.cover, true) : null
+        const pictures = ProjectView.pictures(project)
         const back = Dom.el('a', 'project-back', '\u2190 Projects')
         back.href = '#projects'
         const section = Dom.el('section', 'project-place',
             back,
-            ProjectView.build(project, cover, `project-title-${project.slug}`))
+            ProjectView.build(project, pictures, `project-title-${project.slug}`))
         section.style.setProperty('--accent', project.colour)
         section.setAttribute('aria-labelledby', `project-title-${project.slug}`)
         this.add(this.main, section)
-        if (cover) {
-            cover.start()
-            this.undos.push(() => cover.stop())
-        }
+        pictures.start()
+        this.undos.push(() => pictures.stop())
         return section
     }
 

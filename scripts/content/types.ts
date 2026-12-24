@@ -1,4 +1,4 @@
-export type Slug = 'hermidata' | 'tasktracker' | 'gatch-tower' | 'project-b' | 'marik'
+export type Slug = 'hermidata' | 'tasktracker' | 'gatch-tower' | 'umbrik' | 'marik'
 
 export interface ProjectLink {
     label: string
@@ -9,10 +9,12 @@ export interface ProjectImage {
     /** Relative to the site root, without a leading slash. */
     src: string
     alt: string
+    /** A short silent recording that plays in the picture's place, relative like `src`. `src` is its first frame. */
+    video?: string
 }
 
-/** A moving drawing shown in place of pictures: a tower, rooms under a sight cone, a cave. */
-export type CoverKind = 'tower' | 'sight' | 'cave'
+/** A moving drawing: a tower, a cave, a browser popup, a task board. */
+export type CoverKind = 'tower' | 'cave' | 'popup' | 'board'
 
 export interface NowEntry {
     /** As it should read: 'December 2026'. */
@@ -41,7 +43,7 @@ export interface Project {
     blurb: string
     features: string[]
     builtWith: string[]
-    /** Shown on the box and in the popup instead of pictures; such a project lists no images. */
+    /** Shown on the box. Also shown when the project is opened, unless it lists images. */
     cover?: CoverKind
     images: ProjectImage[]
     links: ProjectLink[]

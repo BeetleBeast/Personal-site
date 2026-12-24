@@ -2,12 +2,13 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { projects } from '../scripts/content/projects'
 import { App } from '../scripts/main/App'
+import { BoardCover } from '../scripts/main/scenes/BoardCover'
 import { CanvasScene } from '../scripts/main/scenes/CanvasScene'
 import { CaveCover } from '../scripts/main/scenes/CaveCover'
-import { SightCover } from '../scripts/main/scenes/SightCover'
+import { PopupCover } from '../scripts/main/scenes/PopupCover'
 import { TowerCover } from '../scripts/main/scenes/TowerCover'
 
-const COVERS = [TowerCover, SightCover, CaveCover]
+const COVERS = [TowerCover, CaveCover, PopupCover, BoardCover]
 
 /** A 2D context that accepts every call and every property: enough to run the drawing code. */
 class FakeContext {
@@ -178,11 +179,11 @@ test('a scene stops when its popup closes', () => {
     expect(pending.size).toBe(0)
 })
 
-test('the three games show a drawn cover in place of pictures', () => {
+test('the two games without pictures show a drawn cover', () => {
     const root = document.createElement('div')
     document.body.append(root)
     new App(root).render()
-    for (const slug of ['gatch-tower', 'project-b', 'marik']) {
+    for (const slug of ['gatch-tower', 'marik']) {
         const project = projects.find(p => p.slug === slug)!
         expect(project.cover).toBeDefined()
         expect(project.images).toEqual([])
@@ -195,6 +196,22 @@ test('the three games show a drawn cover in place of pictures', () => {
         expect(dialog.querySelector('.gallery-frame canvas.cover')).not.toBeNull()
         expect(dialog.querySelector('.gallery-frame canvas.cover')!.getAttribute('aria-label')).toBeTruthy()
         expect(dialog.querySelector('.thumbs')).toBeNull()
+        dialog.close()
+    }
+})
+
+test('a project with a cover and pictures shows the cover on its box and the pictures when opened', () => {
+    const root = document.createElement('div')
+    document.body.append(root)
+    new App(root).render()
+    for (const slug of ['hermidata', 'tasktracker']) {
+        const card = root.querySelector(`[data-slug="${slug}"]`)!
+        expect(card.querySelector('.card-shot canvas.cover')).not.toBeNull()
+        expect(card.querySelector('.card-shot video')).toBeNull()
+        card.querySelector<HTMLButtonElement>('.card-open')!.click()
+        const dialog = root.querySelector<HTMLDialogElement>('#project-dialog')!
+        expect(dialog.querySelector('.gallery-frame canvas.cover')).toBeNull()
+        expect(dialog.querySelector('.gallery-frame video')).not.toBeNull()
         dialog.close()
     }
 })

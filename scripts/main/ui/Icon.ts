@@ -17,6 +17,16 @@ export class Icon {
         return Icon.draw(18, 'M3 9h12M10 4l5 5-5 5', 1.75)
     }
 
+    /** Two upright bars. */
+    static pause(): SVGSVGElement {
+        return Icon.draw(14, 'M4.5 2.5v9M9.5 2.5v9', 2)
+    }
+
+    /** A triangle pointing on. */
+    static play(): SVGSVGElement {
+        return Icon.draw(14, 'M4 2.5l7 4.5l-7 4.5z', 1.5)
+    }
+
     private static draw(size: number, path: string, strokeWidth: number): SVGSVGElement {
         const svg = document.createElementNS(Icon.NS, 'svg')
         svg.setAttribute('width', String(size))

@@ -1,13 +1,18 @@
 import type { Project, ProjectStory } from '../../content/types'
-import type { Cover } from './Cover'
+import { Cover } from './Cover'
 import { Dom } from './Dom'
 import { Gallery } from './Gallery'
 import { LinkRow } from './LinkRow'
+import { PauseButton } from './PauseButton'
 
 /** A project shown in full: pictures on the left, what it is and does on the right. */
 export class ProjectView {
-    /** `cover`: the moving drawing shown in place of pictures, if it has one. */
-    static build(project: Project, cover: Cover | null, titleId: string): HTMLElement {
+    /** What a project is shown with: a game's drawn cover alone, or its pictures. Whoever shows it starts and stops it. */
+    static pictures(project: Project): Cover | Gallery {
+        return project.cover && project.images.length === 0 ? new Cover(project.cover, true) : new Gallery(project.images)
+    }
+
+    static build(project: Project, pictures: Cover | Gallery, titleId: string): HTMLElement {
         const title = Dom.el('h2', '', project.name)
         title.id = titleId
 
@@ -23,11 +28,12 @@ export class ProjectView {
         )
         if (project.links.length > 0) info.append(new LinkRow(project.links).element)
 
-        // A game with a drawn cover shows it alone, in the same frame as a picture would be.
-        const pictures = cover
-            ? Dom.el('div', 'gallery', Dom.el('div', 'gallery-frame', cover.element))
-            : new Gallery(project.images).element
-        return Dom.el('div', 'popup', pictures, info)
+        // A drawn cover sits in the same frame as a picture would.
+        const shown = pictures instanceof Cover
+            ? Dom.el('div', 'gallery', Dom.el('div', 'gallery-stage',
+                Dom.el('div', 'gallery-frame', pictures.element), PauseButton.build()))
+            : pictures.element
+        return Dom.el('div', 'popup', shown, info)
     }
 
     private static story({ problem, hard, solved }: ProjectStory): HTMLElement[] {

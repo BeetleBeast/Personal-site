@@ -26,7 +26,7 @@ export class SwipeRowAnimation extends Animation {
         gsap.from(TextSplit.parts(cards, '.card-open'), {
             x: 90, opacity: 0, rotation: 3, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: entrance,
         })
-        gsap.from(TextSplit.parts(cards, '.card-shot img'), {
+        gsap.from(TextSplit.parts(cards, '.card-shot :is(img, video)'), {
             yPercent: 40, scale: 1.35, opacity: 0, stagger: 0.1, duration: 1.2, ease: 'power3.out', scrollTrigger: entrance,
         })
 

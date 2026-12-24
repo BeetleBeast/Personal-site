@@ -5,6 +5,7 @@ import { ExtensionScene } from '../scenes/demo/ExtensionScene'
 import { GameScene } from '../scenes/demo/GameScene'
 import { WebsiteScene } from '../scenes/demo/WebsiteScene'
 import { Dom } from './Dom'
+import { PauseButton } from './PauseButton'
 import { Section } from './Section'
 
 /** What I can do: one box per skill, each with a small moving scene of that kind of work. */
@@ -46,6 +47,6 @@ export class SkillsSection extends Section {
                 Dom.el('div', 'skill-text', Dom.el('h3', '', title), Dom.el('p', '', text)))
         })
         this.resumeScenes()
-        return [Dom.el('h2', '', 'What I can do'), ...boxes]
+        return [Dom.el('h2', '', 'What I can do'), PauseButton.build(), ...boxes]
     }
 }

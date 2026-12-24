@@ -17,7 +17,7 @@ const dialog = () => root.querySelector<HTMLDialogElement>('#project-dialog')!
 
 test('five boxes, in order', () => {
     expect([...root.querySelectorAll('.card')].map(c => (c as HTMLElement).dataset['slug']))
-        .toEqual(['hermidata', 'tasktracker', 'gatch-tower', 'project-b', 'marik'])
+        .toEqual(['hermidata', 'tasktracker', 'gatch-tower', 'umbrik', 'marik'])
 })
 
 test('mailto carries the subject', () => {
@@ -29,7 +29,7 @@ test('address is readable without an email program', () => {
 })
 
 test('private projects link nowhere', () => {
-    for (const slug of ['project-b', 'marik'])
+    for (const slug of ['umbrik', 'marik'])
         expect(projects.find(p => p.slug === slug)!.links).toEqual([])
 })
 
@@ -38,7 +38,7 @@ test('opening a box shows its pictures and text', () => {
     const d = dialog()
     expect(d.open).toBe(true)
     expect(d.textContent).toContain('Hermidata')
-    expect(d.querySelectorAll('.thumbs img')).toHaveLength(6)
+    expect(d.querySelectorAll('.thumbs img')).toHaveLength(projects.find(p => p.slug === 'hermidata')!.images.length)
 })
 
 test('a half-hidden box reached by keyboard is scrolled into the row', () => {

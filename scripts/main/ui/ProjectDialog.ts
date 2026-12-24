@@ -1,6 +1,7 @@
 import type { Project } from '../../content/types'
-import { Cover } from './Cover'
+import type { Cover } from './Cover'
 import { Dom } from './Dom'
+import type { Gallery } from './Gallery'
 import { Icon } from './Icon'
 import { ProjectView } from './ProjectView'
 
@@ -15,8 +16,8 @@ export class ProjectDialog {
     /** Whether the pointer went down, and came up, on the backdrop itself rather than on the popup. */
     private pressedOnBackdrop = false
     private releasedOnBackdrop = false
-    /** The moving cover of the project shown, if it has one. */
-    private cover: Cover | null = null
+    /** The drawn cover or the pictures of the project shown. */
+    private pictures: Cover | Gallery | null = null
 
     constructor() {
         const dialog = Dom.el('dialog')
@@ -33,18 +34,19 @@ export class ProjectDialog {
             this.pressedOnBackdrop = false
             this.releasedOnBackdrop = false
         })
-        // However it closes (button, backdrop, Escape), a moving cover stops with it.
-        dialog.addEventListener('close', () => this.cover?.stop())
+        // However it closes (button, backdrop, Escape), what moves in it stops with it.
+        dialog.addEventListener('close', () => this.pictures?.stop())
         this.element = dialog
     }
 
     open(project: Project): void {
         const dialog = this.element
         dialog.style.setProperty('--accent', project.colour)
-        this.cover?.stop()
-        this.cover = project.cover ? new Cover(project.cover, true) : null
-        dialog.replaceChildren(this.content(project))
-        this.cover?.start()
+        this.pictures?.stop()
+        const pictures = ProjectView.pictures(project)
+        this.pictures = pictures
+        dialog.replaceChildren(this.content(project, pictures))
+        pictures.start()
         if (!dialog.open) dialog.showModal()
         // The popup itself, not its close button: no focus ring appears for a mouse user.
         dialog.focus()
@@ -55,13 +57,13 @@ export class ProjectDialog {
         this.element.close()
     }
 
-    private content(project: Project): HTMLElement {
+    private content(project: Project, pictures: Cover | Gallery): HTMLElement {
         const close = Dom.el('button', 'dialog-close', Icon.close())
         close.type = 'button'
         close.setAttribute('aria-label', 'Close')
         close.addEventListener('click', () => this.close())
 
-        const popup = ProjectView.build(project, this.cover, 'project-dialog-title')
+        const popup = ProjectView.build(project, pictures, 'project-dialog-title')
         popup.prepend(close)
         return popup
     }
