@@ -1,6 +1,7 @@
-// Turns sharp stills of an app into a staged loop: the camera goes close to one part at a time, what gets pressed
-// lights up, and the next state follows. There is no mouse pointer. Every frame is drawn on its own, so the
-// result does not depend on how fast the machine is.
+// Turns stills of an app into a staged loop: what gets pressed lights up, and the next state follows. There is no
+// mouse pointer. The whole window is always shown; it is made readable with browser zoom, so the page lays itself
+// out for its size and nothing is cut off. Every frame is drawn on its own, so the result does not depend on how
+// fast the machine is.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,9 +10,18 @@ export const SIZE = { width: 1280, height: 800 }
 const FPS = 30
 
 /** Seconds each part of a step takes. */
-const TIME = { move: 0.8, fade: 0.35, light: 0.45, push: 0.35, carry: 0.9 }
+const TIME = { fade: 0.35, light: 0.45, push: 0.35, carry: 0.9 }
 
-/** A still of the window as it is now, at three times its size so the camera can go close. */
+/**
+ * The window at a browser zoom: at 160% a 1280x800 window has room for 800x500 CSS pixels, each drawn larger.
+ * Stills are taken at twice the size of the clip.
+ */
+export function zoomed(percent) {
+    const viewport = { width: Math.round(SIZE.width * 100 / percent), height: Math.round(SIZE.height * 100 / percent) }
+    return { viewport, deviceScaleFactor: 2 * SIZE.width / viewport.width }
+}
+
+/** The window as it is now. */
 export async function still(page) {
     return `data:image/png;base64,${(await page.screenshot()).toString('base64')}`
 }
@@ -24,103 +34,79 @@ export async function rect(page, selector) {
 }
 
 /**
- * Lays the steps out in time. A step is `{ image, view, hold }` and at its end maybe `press` (a rectangle that lights
- * up and is pushed) or `carry: { from, to }` (a part that is lifted and set down elsewhere). `cut` fades to another
- * place instead of moving the camera there. The loop closes with a fade back to the first step.
+ * Lays the steps out in time. A step is `{ image, hold }` and at its end maybe `press` (a rectangle that lights up and
+ * is pushed) or `carry: { from, to }` (a part that is lifted and set down elsewhere). Each step fades into the next,
+ * and the last one back into the first.
  */
 function schedule(steps) {
     let at = 0
     const timed = steps.map((step, i) => {
-        const before = steps[i - 1]
-        const moves = before && !step.cut && before.view.some((v, k) => Math.abs(v - step.view[k]) > 1)
-        const enter = !before ? 0 : moves ? TIME.move : TIME.fade
-        const act = at + enter + step.hold
+        const act = at + (i ? TIME.fade : 0) + step.hold
         const end = act + (step.press ? TIME.light + TIME.push : step.carry ? TIME.light + TIME.carry : 0)
-        const entry = { ...step, start: at, enter, moves, act, end }
+        const entry = { ...step, start: at, act, end }
         at = end
         return entry
     })
     return { timed, length: at + TIME.fade }
 }
 
-/** Runs in the page: draws the moment `t`. */
-function draw({ t, timed, TIME, width }) {
+/** Runs in the page: draws the moment `t`. `scale` is the browser zoom. */
+function draw({ t, timed, TIME, scale }) {
     const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 }
-    const place = (layer, view, image, opacity) => {
-        const scale = width / view[2]
-        layer.style.opacity = opacity
-        layer.style.transform = `scale(${scale}) translate(${-view[0]}px, ${-view[1]}px)`
-        const picture = layer.querySelector('img')
-        const wanted = document.getElementById(image)
-        if (picture.src !== wanted.src) picture.src = wanted.src
-        return scale
+    const show = (picture, image) => {
+        const { src } = document.getElementById(image)
+        if (picture.src !== src) picture.src = src
     }
     const [under, over] = document.querySelectorAll('.layer')
     const ring = document.querySelector('.ring')
     const lifted = document.querySelector('.lifted')
-    const i = timed.findLastIndex((s) => t >= s.start)
     const last = timed.at(-1)
     const closing = t >= last.end
-    let step = timed[i]
-    const before = timed[i - 1]
-    let view = step.view
-    if (closing) {
-        place(under, last.view, last.image, 1)
-        place(over, timed[0].view, timed[0].image, (t - last.end) / TIME.fade)
-    } else {
-        const since = t - step.start
-        if (step.moves) {
-            const k = ease(since / step.enter)
-            view = step.view.map((v, n) => before.view[n] + (v - before.view[n]) * k)
-        }
-        place(under, before && !step.moves && step.cut ? before.view : view, before ? before.image : step.image, 1)
-        place(over, view, step.image, before ? Math.min(1, since / TIME.fade) : 1)
-    }
+    const i = timed.findLastIndex((s) => t >= s.start)
+    const step = closing ? timed[0] : timed[i]
+    const before = closing ? last : timed[i - 1]
+    const fade = before ? Math.min(1, (t - (closing ? last.end : step.start)) / TIME.fade) : 1
+    show(under, (before ?? step).image)
+    show(over, step.image)
+    over.style.opacity = fade
+
     // The part being pressed or carried: everything else dims, it lights up, and then it is pushed or moved.
-    // Its light then fades over the change it made, if the camera stays.
-    const lingers = before && !step.moves && !step.cut && t < step.start + TIME.fade && t < step.act + 0.001 && !closing
-    const fading = lingers ? 1 - (t - step.start) / TIME.fade : 1
-    if (lingers) step = before
-    const part = step.press ?? step.carry?.from
-    const acting = part && t >= step.act && !closing
+    // Its light then fades over the change it made.
+    const fading = fade < 1
+    const acting = fading ? before : step
+    const part = acting.press ?? acting.carry?.from
     ring.style.opacity = 0
     lifted.style.opacity = 0
-    if (!acting) return
-    const scale = width / step.view[2]
-    const light = ease((t - step.act) / TIME.light)
-    const after = t - step.act - TIME.light
+    if (!part || t < acting.act) return
+    const strength = fading ? 1 - fade : 1
+    const light = ease((t - acting.act) / TIME.light)
+    const after = t - acting.act - TIME.light
     let [x, y, w, h] = part
     let size = 1
-    if (step.press) {
+    if (acting.press) {
         const push = Math.max(0, Math.min(1, after / TIME.push))
         // A wide part gives as little as a small one does.
         size = 1 - Math.min(0.07, 16 / (w * scale)) * Math.sin(Math.PI * push)
-        ring.style.opacity = light * fading
     } else {
         const k = ease(after / TIME.carry)
-        x += (step.carry.to[0] - x) * k
-        y += (step.carry.to[1] - y) * k
+        x += (acting.carry.to[0] - x) * k
+        y += (acting.carry.to[1] - y) * k
         size = 1 + 0.05 * light * (1 - ease((after - TIME.carry * 0.8) / (TIME.carry * 0.2)))
-        ring.style.opacity = light * fading
     }
     const pad = 3
-    const toX = (v) => (v - step.view[0]) * scale
-    const toY = (v) => (v - step.view[1]) * scale
-    Object.assign(ring.style, { left: `${toX(x - pad)}px`, top: `${toY(y - pad)}px`, width: `${(w + 2 * pad) * scale}px`,
-        height: `${(h + 2 * pad) * scale}px`, transform: `scale(${size})` })
+    Object.assign(ring.style, { opacity: light * strength, left: `${(x - pad) * scale}px`, top: `${(y - pad) * scale}px`,
+        width: `${(w + 2 * pad) * scale}px`, height: `${(h + 2 * pad) * scale}px`, transform: `scale(${size})` })
     // A copy of the part, so it can shrink or travel by itself.
-    const image = document.getElementById(step.image)
-    Object.assign(lifted.style, { opacity: step.press && lingers ? 0 : fading, left: `${toX(x)}px`, top: `${toY(y)}px`, width: `${w * scale}px`, height: `${h * scale}px`,
-        transform: `scale(${size})` })
+    Object.assign(lifted.style, { opacity: acting.press && fading ? 0 : strength, left: `${x * scale}px`, top: `${y * scale}px`,
+        width: `${w * scale}px`, height: `${h * scale}px`, transform: `scale(${size})` })
     const copy = lifted.querySelector('img')
-    if (copy.src !== image.src) copy.src = image.src
-    copy.style.width = `${image.dataset.width * scale}px`
+    show(copy, acting.image)
     copy.style.left = `${-part[0] * scale}px`
     copy.style.top = `${-part[1] * scale}px`
 }
 
 /** Draws the steps and writes `<name>.mp4` and its first frame, `<name>.jpg`, into `out`. */
-export async function film(browser, { name, steps, colour, window }, out, scratch) {
+export async function film(browser, { name, steps, colour, percent }, out, scratch) {
     const { timed, length } = schedule(steps)
     const images = [...new Set(steps.map((s) => s.image))]
     const id = (image) => `still-${images.indexOf(image)}`
@@ -132,21 +118,20 @@ export async function film(browser, { name, steps, colour, window }, out, scratc
     await page.setContent(`<!doctype html><style>
         * { margin: 0; box-sizing: border-box; }
         body { width: ${SIZE.width}px; height: ${SIZE.height}px; overflow: hidden; background: #0b0d12; position: relative; }
-        .layer { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
-        .layer img { display: block; width: ${window.width}px; height: ${window.height}px; }
+        .layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
         .ring { position: absolute; border: 5px solid ${colour}; border-radius: 18px; opacity: 0;
             box-shadow: 0 0 0 3000px #05070c8c, 0 0 46px ${colour}; }
         .lifted { position: absolute; overflow: hidden; border-radius: 14px; opacity: 0; }
-        .lifted img { position: absolute; display: block; max-width: none; }
+        .lifted img { position: absolute; display: block; max-width: none; width: ${SIZE.width}px; }
         #stills { display: none; }
-    </style><div class="layer"><img alt=""></div><div class="layer"><img alt=""></div><div class="ring"></div>
+    </style><img class="layer" alt=""><img class="layer" alt=""><div class="ring"></div>
     <div class="lifted"><img alt=""></div>
-    <div id="stills">${images.map((src) => `<img id="${id(src)}" data-width="${window.width}" src="${src}">`).join('')}</div>`)
+    <div id="stills">${images.map((src) => `<img id="${id(src)}" src="${src}">`).join('')}</div>`)
     await page.evaluate(() => Promise.all([...document.querySelectorAll('#stills img')].map((i) => i.decode())))
     const count = Math.round(length * FPS)
     for (let n = 0; n < count; n++) {
-        await page.evaluate(draw, { t: n / FPS, timed: plan, TIME, width: SIZE.width })
-        await page.evaluate(() => Promise.all([...document.querySelectorAll('.layer img, .lifted img')].filter((i) => i.src).map((i) => i.decode())))
+        await page.evaluate(draw, { t: n / FPS, timed: plan, TIME, scale: percent / 100 })
+        await page.evaluate(() => Promise.all([...document.querySelectorAll('.layer, .lifted img')].filter((i) => i.src).map((i) => i.decode())))
         await page.screenshot({ path: join(frames, `${String(n).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 95 })
     }
     await context.close()

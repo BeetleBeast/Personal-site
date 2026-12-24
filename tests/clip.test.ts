@@ -10,7 +10,7 @@ const images = [
     { src: 'a.png', alt: 'A', video: 'a.mp4' },
     { src: 'b.png', alt: 'B' },
 ]
-const project: Project = { ...projects[0]!, images }
+const project: Project = { ...projects.find(p => p.slug === 'umbrik')!, images }
 
 let playing: Set<HTMLMediaElement>
 let reducedMotion: boolean

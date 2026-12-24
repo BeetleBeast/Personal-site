@@ -3,18 +3,16 @@
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { libraryEntries } from '../hermidata-seed.mjs'
-import { film, rect, still } from './stage.mjs'
+import { film, rect, still, zoomed } from './stage.mjs'
 
-const WINDOW = { width: 960, height: 600 }
-/** The reading list shows its two columns only in a wider window. */
-const WIDE = { width: 1280, height: 800 }
-/** Fits a whole card under the library's search. */
-const TALL = { width: 960, height: 760 }
+/** Browser zoom of every clip: the popup, which has a fixed width, then just fits the window. */
+const ZOOM = 155
+const { viewport: WINDOW, deviceScaleFactor } = zoomed(ZOOM)
 const COLOUR = '#6f8cff'
 const CHAPTER = { url: 'https://inkharbor.example/series/the-lantern-keeper/chapter-143', title: 'The Lantern Keeper Chapter 143 - InkHarbor' }
 /** Where the browser drawn around the made-up page has its extension button, and where the popup hangs under it. */
-const BUTTON = [914, 8, 32, 32]
-const POPUP = { right: 8, top: 52 }
+const BUTTON = [WINDOW.width - 46, 8, 32, 32]
+const POPUP = { right: 8, top: 52, /** Its body and the margin around that. */ width: 800 }
 
 /** A fresh browser with the extension loaded and the library written into its database. */
 async function openExtension(chromium, extension, scratch) {
@@ -22,7 +20,7 @@ async function openExtension(chromium, extension, scratch) {
         channel: 'msedge',
         headless: false,
         viewport: WINDOW,
-        deviceScaleFactor: 3,
+        deviceScaleFactor,
         colorScheme: 'dark',
         reducedMotion: 'reduce',
         args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
@@ -61,6 +59,7 @@ async function openPopup(context, base) {
     const reader = await context.newPage()
     await reader.goto(CHAPTER.url)
     const popup = await context.newPage()
+    await popup.setViewportSize({ width: POPUP.width, height: WINDOW.height })
     await popup.addInitScript((url) => {
         const query = chrome.tabs.query.bind(chrome.tabs)
         chrome.tabs.query = (what, done) => {
@@ -80,17 +79,17 @@ async function openPopup(context, base) {
 /** The popup cut out of its tab. */
 async function popupPicture(popup) {
     const [, y, , h] = await rect(popup, '.footer')
-    const clip = { x: 0, y: 0, width: 784, height: Math.ceil(y + h + 6) }
+    const clip = { x: 0, y: 0, width: POPUP.width, height: Math.ceil(y + h + 6) }
     return { src: `data:image/png;base64,${(await popup.screenshot({ clip })).toString('base64')}`, ...clip }
 }
 
 /** A browser window around the made-up chapter, with the popup hanging from its button if there is one. */
 async function browserStill(browser, icon, popup) {
-    const page = await browser.newPage({ viewport: WINDOW, deviceScaleFactor: 3 })
+    const page = await browser.newPage({ viewport: WINDOW, deviceScaleFactor })
     const lines = (...widths) => widths.map((w) => `<i style="width:${w}%"></i>`).join('')
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>
         * { margin: 0; box-sizing: border-box; }
-        body { width: 960px; height: 600px; overflow: hidden; background: #ece7dc; font-family: 'Segoe UI', sans-serif; }
+        body { width: ${WINDOW.width}px; height: ${WINDOW.height}px; overflow: hidden; background: #ece7dc; font-family: 'Segoe UI', sans-serif; }
         .bar { height: 48px; background: #1f2433; display: flex; align-items: center; padding: 0 14px; gap: 10px; }
         .url { flex: 1; margin-right: 46px; padding: 6px 14px; border-radius: 8px; background: #10141f; color: #c3cbe0; font-size: 14px; }
         .button { position: absolute; left: ${BUTTON[0]}px; top: ${BUTTON[1]}px; width: 32px; height: 32px; padding: 4px; border-radius: 7px; background: #333b52; }
@@ -109,7 +108,6 @@ async function browserStill(browser, icon, popup) {
 
 /** The main thing it does: save the chapter from the popup on its page, and find it in the library. */
 async function save({ context, page, base }, browser, icon) {
-    await page.setViewportSize(WINDOW)
     const popup = await openPopup(context, base)
     const picture = await popupPicture(popup)
     const [left, top] = [WINDOW.width - POPUP.right - picture.width, POPUP.top]
@@ -130,29 +128,22 @@ async function save({ context, page, base }, browser, icon) {
     await page.mouse.move(0, 0)
     await page.waitForTimeout(600)
     const library = await still(page)
-    const [tx, ty] = await rect(page, 'text="The Lantern Keeper"')
 
-    const whole = [left - 4, top - 4, 540]
     return [
-        { image: popupOpen, view: whole, hold: 1.1 },
-        // The chapter it found and the Save button, near enough to read on a small box.
-        { image: popupOpen, view: [left, y + top + h + 8 - 320 * 0.625, 320], hold: 1.2, press: [x + left, y + top, w, h] },
-        { image: chapter, view: [0, 0, WINDOW.width], hold: 0.5, cut: true },
-        { image: library, view: [Math.min(tx - 40, WINDOW.width - 310), ty + 66 - 310 * 0.625, 310], hold: 1.9, cut: true },
-        { image: chapter, view: [0, 0, WINDOW.width], hold: 0.7, press: BUTTON, cut: true },
-        { image: popupOpen, view: whole, hold: 0.1 },
+        { image: popupOpen, hold: 2, press: [x + left, y + top, w, h] },
+        { image: chapter, hold: 0.6 },
+        { image: library, hold: 2.2 },
+        { image: chapter, hold: 0.7, press: BUTTON },
     ]
 }
 
 /** A title is looked up in the library. */
 async function library({ page, base }) {
-    await page.setViewportSize(TALL)
     await page.goto(`${base}/Library.html`)
     await page.click('#library-entries-ViewMode-grid')
     await page.mouse.move(0, 0)
     await page.waitForTimeout(800)
     const search = await rect(page, '#search-container')
-    const view = [0, search[1] - 20, 600]
     const all = await still(page)
     await page.click('#search')
     const typed = []
@@ -162,31 +153,26 @@ async function library({ page, base }) {
         await page.waitForTimeout(500)
         typed.push(await still(page))
     }
-    const found = await rect(page, ':text-is("Glass Kingdom"):below(#library-entries-ViewMode-grid)')
     return [
-        { image: all, view, hold: 1.6, press: search },
-        ...typed.map((image, i) => ({ image, view, hold: i < typed.length - 1 ? 0 : 0.8 })),
-        { image: typed.at(-1), view: [0, found[1] + 62 - 480 * 0.625, 480], hold: 1.8 },
+        { image: all, hold: 1.6, press: search },
+        ...typed.map((image, i) => ({ image, hold: i < typed.length - 1 ? 0 : 2.4 })),
     ]
 }
 
 /** What to read next, then only the titles that matter most. */
 async function reading({ page, base }) {
-    await page.setViewportSize(WIDE)
     await page.goto(`${base}/ReadingList.html`)
     await page.waitForSelector('#queue-list li')
     await page.waitForTimeout(800)
     const all = await still(page)
-    const next = await rect(page, '#up-next')
     const high = await rect(page, '#filter-priority label:has-text("High")')
     await page.click('#filter-priority label:has-text("High")')
     await page.mouse.move(0, 0)
     await page.waitForTimeout(600)
     const matches = await still(page)
     return [
-        { image: all, view: [next[0] - 12, next[1] + next[3] + 12 - 640 * 0.625, 640], hold: 1.7 },
-        { image: all, view: [high[0] - 70, high[1] - 24, 600], hold: 0.8, press: high },
-        { image: matches, view: [20, high[1] - 24, 640], hold: 2.2 },
+        { image: all, hold: 2, press: high },
+        { image: matches, hold: 2.4 },
     ]
 }
 
@@ -198,13 +184,13 @@ export async function record({ chromium, target, out, scratch }) {
         const takes = {}
         try {
             // The save comes last: it changes the library the others show.
-            takes['reading-clip'] = { steps: await reading(extension), window: WIDE }
-            takes['library-clip'] = { steps: await library(extension), window: TALL }
-            takes['save-clip'] = { steps: await save(extension, browser, icon), window: WINDOW }
+            takes['reading-clip'] = await reading(extension)
+            takes['library-clip'] = await library(extension)
+            takes['save-clip'] = await save(extension, browser, icon)
         } finally {
             await extension.context.close()
         }
-        await Promise.all(Object.entries(takes).map(([name, take]) => film(browser, { name, ...take, colour: COLOUR }, out, scratch)))
+        await Promise.all(Object.entries(takes).map(([name, steps]) => film(browser, { name, steps, colour: COLOUR, percent: ZOOM }, out, scratch)))
     } finally {
         await browser.close()
     }

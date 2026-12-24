@@ -14,6 +14,7 @@ export const projects: readonly Project[] = [
             'Sync through your browser or your own server',
         ],
         builtWith: ['TypeScript', 'Vite', 'Vitest'],
+        cover: 'popup',
         images: [
             { src: 'projects/hermidata/save-clip.jpg', video: 'projects/hermidata/save-clip.mp4', alt: 'The Hermidata popup on a chapter page: it goes from chapter 142 to 143, Save is pressed and the library shows chapter 143' },
             { src: 'projects/hermidata/library-clip.jpg', video: 'projects/hermidata/library-clip.mp4', alt: 'Hermidata library: a title is typed into the search and only its card is left' },
@@ -42,6 +43,7 @@ export const projects: readonly Project[] = [
             'Shared projects and an Android app',
         ],
         builtWith: ['Svelte', 'ASP.NET Core', 'SQL Server', 'Capacitor'],
+        cover: 'board',
         images: [
             { src: 'projects/tasktracker/board-clip.jpg', video: 'projects/tasktracker/board-clip.mp4', alt: 'TaskTracker board: a task is moved from To do to In progress' },
             { src: 'projects/tasktracker/week-clip.jpg', video: 'projects/tasktracker/week-clip.mp4', alt: 'TaskTracker week: a task is opened to show its subtasks and notes, and completed' },
