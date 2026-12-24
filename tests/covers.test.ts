@@ -178,11 +178,11 @@ test('a scene stops when its popup closes', () => {
     expect(pending.size).toBe(0)
 })
 
-test('the three games show a drawn cover in place of pictures', () => {
+test('the two games without pictures show a drawn cover', () => {
     const root = document.createElement('div')
     document.body.append(root)
     new App(root).render()
-    for (const slug of ['gatch-tower', 'project-b', 'marik']) {
+    for (const slug of ['gatch-tower', 'marik']) {
         const project = projects.find(p => p.slug === slug)!
         expect(project.cover).toBeDefined()
         expect(project.images).toEqual([])

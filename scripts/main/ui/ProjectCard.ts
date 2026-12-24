@@ -1,36 +1,40 @@
 import type { Project } from '../../content/types'
+import { Clip } from './Clip'
 import { Cover } from './Cover'
 import { Dom } from './Dom'
 import { Icon } from './Icon'
 
 /**
- * One box in the project row: a picture, or a game's moving cover, and a name, opening the
- * project when pressed.
+ * One box in the project row: a picture, a recording or a game's drawn cover, and a name,
+ * opening the project when pressed.
  */
 export class ProjectCard {
     readonly element: HTMLElement
-    private readonly cover: Cover | null
+    /** What moves on the box, if anything does. */
+    private readonly moving: Cover | Clip | null
 
     constructor(private readonly project: Project, private readonly onOpen: (project: Project) => void) {
-        // The box is named after its project; the cover adds nothing for a screen reader.
-        this.cover = project.cover ? new Cover(project.cover, false) : null
+        // The box is named after its project; what moves on it adds nothing for a screen reader.
+        const [picture] = project.images
+        this.moving = project.cover ? new Cover(project.cover, false)
+            : picture?.video ? new Clip(picture, picture.video, false) : null
         this.element = this.build()
-        this.cover?.start()
+        this.moving?.start()
     }
 
-    /** Stills the cover, while the popup is over the row. */
+    /** Stills it, while the popup is over the row. */
     pause(): void {
-        this.cover?.stop()
+        this.moving?.stop()
     }
 
     resume(): void {
-        this.cover?.start()
+        this.moving?.start()
     }
 
     private build(): HTMLElement {
         const { project } = this
         const [picture] = project.images
-        const shot = this.cover ? [this.cover.element] : picture ? [Dom.picture(picture)] : []
+        const shot = this.moving ? [this.moving.element] : picture ? [Dom.picture(picture)] : []
         const arrow = Dom.el('span', 'card-arrow', Icon.forward())
 
         const name = Dom.el('span', 'card-name', project.name)
