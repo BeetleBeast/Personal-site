@@ -49,8 +49,8 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 
 | Project | What it is | Shown with | Links on the page |
 |---|---|---|---|
-| Hermidata | Browser extension for Chrome and Firefox | Pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
-| TaskTracker | Self-hosted web and Android app | Pictures | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
+| Hermidata | Browser extension for Chrome and Firefox | Recordings of the extension and pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
+| TaskTracker | Self-hosted web and Android app | Recordings of the app and pictures | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
 | Gatch Tower | Story game | Drawing of a tower | [GitHub](https://github.com/BeetleBeast/Gatch_Tower) |
 | Umbrik | Stealth heist game | Recordings of the game and pictures | None, it is private |
 | Marik | Exploration game | Drawing of a cave | None, it is private |
@@ -61,7 +61,7 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 - **GSAP**, with ScrollTrigger and SplitText, for the scroll motion and the small scenes.
 - **Canvas** for the dot sphere and the two game drawings; HTML, CSS and SVG for the scenes.
 - **Vitest** with happy-dom for the tests.
-- **playwright-core**, only to take project screenshots.
+- **playwright-core** and **ffmpeg**, only to take project screenshots and recordings.
 
 ## Run it
 
@@ -80,8 +80,15 @@ npm run dev
 | `npm run build` | Check the types and build the page into `dist/` |
 | `npm run preview` | Serve the built page from `dist/` |
 | `npm run shots -- tasktracker <web url> <phone url>` | Retake the TaskTracker pictures from a running copy of it |
+| `npm run clips -- tasktracker <web url>` | Record the TaskTracker clips from a running copy of it |
+| `npm run clips -- hermidata <extension folder>` | Record the Hermidata clips from a built copy of the extension |
 
-`npm run shots` uses the installed Microsoft Edge. It writes four slides (1280×800) into `public/projects/tasktracker/`, replacing what is there; their headlines are in `tools/screenshots.mjs`. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+`npm run shots` uses the installed Microsoft Edge. It writes two slides, `task` and `phone`, (1280×800) into `public/projects/tasktracker/`, replacing what is there; their headlines are in `tools/screenshots.mjs`. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+
+`npm run clips` films the apps in stages. It takes sharp stills of the real app at every step, then draws the camera moving close to one part at a time, with a light on what is pressed and no mouse pointer. Each clip becomes a silent 1280×800 MP4 loop with its first frame as a JPEG next to it, in `public/projects/<slug>/`: `board-clip` and `week-clip` for TaskTracker, `save-clip`, `library-clip` and `reading-clip` for Hermidata. It needs `ffmpeg` on the PATH and the installed Microsoft Edge. The steps of each clip are in `tools/clips/`, and `stage.mjs` there does the drawing.
+
+- **TaskTracker** uses the same web address and fixtures as the pictures above, so no real data is used.
+- **Hermidata** loads the extension folder (its repo root, with `manifest.json` and a built `dist/`, so run `npm run build` there first) into a fresh Edge profile and writes a made-up library into it first: fictional titles with drawn covers, from `tools/hermidata-seed.mjs`. Your own library is never touched. The popup is the real one, shown over a made-up chapter page. A window opens while it films.
 
 The two addresses are dev servers started in TaskTracker's `TaskTracker.Web` folder (the API is not needed), here in PowerShell, each in its own terminal:
 
@@ -187,7 +194,7 @@ styles/
   map.css               The wide screen's map
 public/                 Copied as is: icons, link preview picture and project pictures
 tests/                  Vitest tests
-tools/                  The screenshot script and its sample data
+tools/                  The screenshot and recording scripts and their sample data
 docs/                   The picture at the top of this file
 .github/workflows/      Publishing
 ```

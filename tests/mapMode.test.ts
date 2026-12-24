@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { gsap } from 'gsap'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { projects } from '../scripts/content/projects'
 import { site } from '../scripts/content/site'
 import { App } from '../scripts/main/App'
 import type { DotCircle } from '../scripts/main/circle/DotCircle'
@@ -124,7 +125,7 @@ test('a card flies to its project, without the popup', () => {
     card().click()
     expect(location.hash).toBe('#projects/hermidata')
     expect(shown('projects/hermidata')).toBe(true)
-    expect(place('projects/hermidata').querySelectorAll('.thumbs img')).toHaveLength(6)
+    expect(place('projects/hermidata').querySelectorAll('.thumbs img')).toHaveLength(projects.find(p => p.slug === 'hermidata')!.images.length)
     expect(dialog().open).toBe(false)
 })
 

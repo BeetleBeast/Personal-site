@@ -38,7 +38,7 @@ test('opening a box shows its pictures and text', () => {
     const d = dialog()
     expect(d.open).toBe(true)
     expect(d.textContent).toContain('Hermidata')
-    expect(d.querySelectorAll('.thumbs img')).toHaveLength(6)
+    expect(d.querySelectorAll('.thumbs img')).toHaveLength(projects.find(p => p.slug === 'hermidata')!.images.length)
 })
 
 test('a half-hidden box reached by keyboard is scrolled into the row', () => {

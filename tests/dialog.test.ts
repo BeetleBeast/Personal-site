@@ -48,10 +48,12 @@ test('a keyboard click with no pointer press stays open', () => {
 })
 
 test('a thumbnail switches the picture', () => {
+    const { images } = projects[0]!
+    const still = images.findIndex((image, i) => i > 0 && !image.video)
     dialog.open(projects[0]!); const thumbs = dialog.element.querySelectorAll<HTMLButtonElement>('.thumbs button')
-    thumbs[2]!.click(); expect(thumbs[2]!.getAttribute('aria-current')).toBe('true')
+    thumbs[still]!.click(); expect(thumbs[still]!.getAttribute('aria-current')).toBe('true')
     expect(thumbs[0]!.getAttribute('aria-current')).toBe('false')
-    expect(dialog.element.querySelector<HTMLImageElement>('.gallery-main')!.getAttribute('src')).toBe(projects[0]!.images[2]!.src)
+    expect(dialog.element.querySelector<HTMLImageElement>('.gallery-main')!.getAttribute('src')).toBe(images[still]!.src)
 })
 
 test('the popup shows kind, features and what it is built with', () => {
