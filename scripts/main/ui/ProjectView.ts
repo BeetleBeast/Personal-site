@@ -3,6 +3,7 @@ import { Cover } from './Cover'
 import { Dom } from './Dom'
 import { Gallery } from './Gallery'
 import { LinkRow } from './LinkRow'
+import { PauseButton } from './PauseButton'
 
 /** A project shown in full: pictures on the left, what it is and does on the right. */
 export class ProjectView {
@@ -29,7 +30,8 @@ export class ProjectView {
 
         // A drawn cover sits in the same frame as a picture would.
         const shown = pictures instanceof Cover
-            ? Dom.el('div', 'gallery', Dom.el('div', 'gallery-frame', pictures.element))
+            ? Dom.el('div', 'gallery', Dom.el('div', 'gallery-stage',
+                Dom.el('div', 'gallery-frame', pictures.element), PauseButton.build()))
             : pictures.element
         return Dom.el('div', 'popup', shown, info)
     }

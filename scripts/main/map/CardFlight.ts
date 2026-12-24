@@ -5,6 +5,8 @@ import { Dom } from '../ui/Dom'
 export class CardFlight {
     private copy: HTMLElement | null = null
     private tween: gsap.core.Tween | null = null
+    /** The longest a landing waits for a recording to reach the frame that was carried, in ms. */
+    private static readonly SEEK = 400
     /** The card's picture and the project's, out of sight while the copy stands for them. */
     private hidden: HTMLElement[] = []
 
@@ -26,11 +28,27 @@ export class CardFlight {
         end.y += camera.dy
         this.hidden = [from, to]
         for (const element of this.hidden) element.style.visibility = 'hidden'
+        const video = to.querySelector('video')
+        const source = from.querySelector('video')
+        // The same recording at both ends goes on from the frame that is carried across.
+        const moment = video && source?.getAttribute('src') === video.getAttribute('src') ? source!.currentTime : null
+        if (video && moment !== null) video.currentTime = moment
         this.context.add(() => {
             this.tween = gsap.fromTo(copy,
                 { x: start.left, y: start.top, width: start.width, height: start.height },
-                { ...end, duration: 1, ease: 'power3.inOut', onComplete: () => this.revert() })
+                { ...end, duration: 1, ease: 'power3.inOut', onComplete: () => this.land(video, moment) })
         })
+    }
+
+    /** Puts the real picture back, once its recording is at the frame the copy shows. */
+    private land(video: HTMLVideoElement | null, moment: number | null): void {
+        if (!video || moment === null || video.readyState < HTMLMediaElement.HAVE_METADATA) return this.revert()
+        const copy = this.copy
+        // A new flight may have replaced this one in the meantime.
+        const done = (): void => { if (this.copy === copy) this.revert() }
+        video.addEventListener('seeked', done, { once: true })
+        window.setTimeout(done, CardFlight.SEEK)
+        video.currentTime = moment
     }
 
     revert(): void {

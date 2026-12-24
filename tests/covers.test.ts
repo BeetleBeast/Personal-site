@@ -6,10 +6,9 @@ import { BoardCover } from '../scripts/main/scenes/BoardCover'
 import { CanvasScene } from '../scripts/main/scenes/CanvasScene'
 import { CaveCover } from '../scripts/main/scenes/CaveCover'
 import { PopupCover } from '../scripts/main/scenes/PopupCover'
-import { SightCover } from '../scripts/main/scenes/SightCover'
 import { TowerCover } from '../scripts/main/scenes/TowerCover'
 
-const COVERS = [TowerCover, SightCover, CaveCover, PopupCover, BoardCover]
+const COVERS = [TowerCover, CaveCover, PopupCover, BoardCover]
 
 /** A 2D context that accepts every call and every property: enough to run the drawing code. */
 class FakeContext {

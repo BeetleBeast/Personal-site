@@ -1,10 +1,24 @@
 /**
  * Decides whether a moving picture may move now: its owner wants it to, it is on screen, the tab is
- * visible and motion is allowed. It watches all four and tells its owner whenever the answer may
+ * visible, motion is allowed and the visitor has not paused it. It watches all of these and tells its owner whenever the answer may
  * have changed; the owner asks `open` and moves or rests. Used by the game covers and the demo scenes,
  * so each costs nothing while nobody can see it move.
  */
 export class PlaybackGate {
+    /** The visitor's own pause, for every moving picture on the page at once. */
+    private static held = false
+    private static readonly running = new Set<PlaybackGate>()
+
+    static get paused(): boolean {
+        return PlaybackGate.held
+    }
+
+    static set paused(paused: boolean) {
+        if (paused === PlaybackGate.held) return
+        PlaybackGate.held = paused
+        for (const gate of [...PlaybackGate.running]) gate.onChange(false)
+    }
+
     private started = false
     /** Unknown until the observer says; without one, assumed in view. */
     private onScreen = PlaybackGate.NO_OBSERVER
@@ -39,13 +53,14 @@ export class PlaybackGate {
 
     /** Whether the picture may move right now. */
     get open(): boolean {
-        return this.started && this.motionAllowed && this.onScreen && !document.hidden
+        return this.started && !PlaybackGate.held && this.motionAllowed && this.onScreen && !document.hidden
     }
 
     /** Begins watching. Starting twice changes nothing. Does not call `onChange` itself. */
     start(): void {
         if (this.started) return
         this.started = true
+        PlaybackGate.running.add(this)
         if (!PlaybackGate.NO_OBSERVER) {
             this.intersection = new IntersectionObserver(entries => {
                 const entry = entries[entries.length - 1]
@@ -62,6 +77,7 @@ export class PlaybackGate {
     stop(): void {
         if (!this.started) return
         this.started = false
+        PlaybackGate.running.delete(this)
         this.intersection?.disconnect()
         this.intersection = null
         // A new observer reports again on the next start.

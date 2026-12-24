@@ -1,6 +1,7 @@
 import type { ProjectImage } from '../../content/types'
 import { Clip } from './Clip'
 import { Dom } from './Dom'
+import { PauseButton } from './PauseButton'
 
 /**
  * One large picture with a strip of small ones under it; a small one shows itself in the large one.
@@ -11,6 +12,8 @@ export class Gallery {
     private readonly main: HTMLImageElement
     private readonly frame: HTMLElement
     private readonly buttons: HTMLButtonElement[]
+    /** Shown only with a recording. */
+    private readonly pause = PauseButton.build()
     /** The recording shown large, if that is what is shown. */
     private clip: Clip | null = null
     private started = false
@@ -23,7 +26,7 @@ export class Gallery {
         this.buttons = images.length > 1 ? images.map((image, index) => this.thumb(image, index)) : []
 
         this.frame = Dom.el('div', 'gallery-frame', this.main)
-        this.element = Dom.el('div', 'gallery', this.frame)
+        this.element = Dom.el('div', 'gallery', Dom.el('div', 'gallery-stage', this.frame, this.pause))
         if (this.buttons.length > 0) this.element.append(Dom.el('div', 'thumbs', ...this.buttons))
         this.show(0)
     }
@@ -41,6 +44,7 @@ export class Gallery {
             this.main.src = image.src
             this.main.alt = image.alt
         }
+        this.pause.hidden = !this.clip
         const large = this.clip?.element ?? this.main
         large.classList.add('gallery-main')
         this.frame.replaceChildren(large)

@@ -13,8 +13,8 @@ export interface ProjectImage {
     video?: string
 }
 
-/** A moving drawing: a tower, rooms under a sight cone, a cave, a browser popup, a task board. */
-export type CoverKind = 'tower' | 'sight' | 'cave' | 'popup' | 'board'
+/** A moving drawing: a tower, a cave, a browser popup, a task board. */
+export type CoverKind = 'tower' | 'cave' | 'popup' | 'board'
 
 export interface NowEntry {
     /** As it should read: 'December 2026'. */

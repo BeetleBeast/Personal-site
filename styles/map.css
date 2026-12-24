@@ -105,6 +105,16 @@ html[data-peek] {
     padding-block: 0.5rem 3.5rem;
 }
 
+[data-motion="full"] :is(#projects, #skills) > .pause-button {
+    top: 0.75rem;
+    right: 1rem;
+}
+
+/* Not left as a faint dot at the edge of the place next to it. */
+[data-motion="full"] main > [inert] .pause-button {
+    visibility: hidden;
+}
+
 [data-motion="full"] #projects > h2 {
     margin-bottom: 0.25rem;
     padding-inline: 0;

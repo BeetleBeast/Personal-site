@@ -76,7 +76,7 @@ export const projects: readonly Project[] = [
         name: 'Umbrik',
         kind: 'Stealth heist game',
         colour: '#ff5d73',
-        blurb: 'Break into a dark vault, take the one hidden item and walk out the way you came. Your torch shows the way, but guards can see it too.',
+        blurb: 'Break into a dark vault, take the one hidden diamond and walk out the way you came. Your torch shows the way, but guards can see it too.',
         features: [
             'A new vault every run, or replay one by its seed',
             'Scout with a drone, then draw your route on the map',
@@ -85,10 +85,10 @@ export const projects: readonly Project[] = [
         ],
         builtWith: ['TypeScript', 'Canvas', 'Vite'],
         images: [
-            { src: 'projects/umbrik/start.png', video: 'projects/umbrik/start.mp4', alt: 'Umbrik main menu, with a torch moving over the title and along the route on the map of the vault' },
-            { src: 'projects/umbrik/gameplay-poster.png', video: 'projects/umbrik/gameplay.mp4', alt: 'Umbrik gameplay: a thief sweeps a torch through a dark vault, sneaks up behind a guard and takes him down' },
-            { src: 'projects/umbrik/map.png', alt: 'Umbrik planning map of the rooms of the vault with a route marked from the entrance to the item' },
-            { src: 'projects/umbrik/drone-poster.png', video: 'projects/umbrik/drone.mp4', alt: 'Umbrik gameplay: a scout drone flies past two patrolling guards in a lamp-lit vault room' },
+            { src: 'projects/umbrik/start.jpg', video: 'projects/umbrik/start.mp4', alt: 'Umbrik main menu, with a purple light moving over the title and along the route on the map of the vault' },
+            { src: 'projects/umbrik/gameplay-poster.jpg', video: 'projects/umbrik/gameplay.mp4', alt: 'Umbrik gameplay: a thief sweeps a torch through a dark vault, sneaks up behind a guard and takes him down' },
+            { src: 'projects/umbrik/map.png', alt: 'Umbrik planning map of the rooms of the vault with a route marked from the entrance to the diamond' },
+            { src: 'projects/umbrik/drone-poster.jpg', video: 'projects/umbrik/drone.mp4', alt: 'Umbrik gameplay: a scout drone flies past two patrolling guards in a lamp-lit vault room' },
             { src: 'projects/umbrik/alarm.png', alt: 'Umbrik with the alarm raised: red screen edges, low health and two guards with torches closing in' },
             { src: 'projects/umbrik/finish.png', alt: 'Umbrik result screen after getting out, with time, coins, takedowns and alarm time' },
         ],

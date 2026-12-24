@@ -1,5 +1,6 @@
 import type { Project } from '../../content/types'
 import { Dom } from './Dom'
+import { PauseButton } from './PauseButton'
 import { ProjectCard } from './ProjectCard'
 import { Section } from './Section'
 
@@ -26,7 +27,7 @@ export class ProjectsSection extends Section {
         this.cards = this.projects.map(project => new ProjectCard(project, this.onOpen))
         const track = Dom.el('div', 'track', ...this.cards.map(card => card.element))
         track.addEventListener('focusin', event => ProjectsSection.revealFocusedCard(track, event.target as Element))
-        return [Dom.el('h2', '', 'Projects'), track]
+        return [Dom.el('h2', '', 'Projects'), PauseButton.build(), track]
     }
 
     /**

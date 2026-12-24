@@ -148,7 +148,7 @@ No command makes these two PNGs, so remake them by hand when their source change
 1. Add its slug to `Slug` in `scripts/content/types.ts`.
 2. Give it pictures or a drawing:
    - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`. A picture can also get a `video`: a short silent looping MP4 of the same size, with its first frame as the picture. It plays on the box and in the large frame, and with motion off the picture stays.
-   - **Drawing:** set `cover` to `'tower'`, `'sight'`, `'cave'`, `'popup'` or `'board'`, or [add a new one](#add-a-drawing). It moves on the box. With `images: []` it is also shown when the project is opened; otherwise the pictures are.
+   - **Drawing:** set `cover` to `'tower'`, `'cave'`, `'popup'` or `'board'`, or [add a new one](#add-a-drawing). It moves on the box. With `images: []` it is also shown when the project is opened; otherwise the pictures are.
 3. Add an entry to `scripts/content/projects.ts`: `slug`, `name`, `kind`, `colour` (`#rrggbb`), `blurb`, `features` (at least four), `builtWith`, `images` with alt text, and `links`. A private project gets `links: []`. The order of the list is the order of the boxes, and the first picture is the one on the box.
 4. In `tests/render.test.ts`, add the slug to the expected list of boxes, and to the private list if it is private.
 5. Add it to the table under [Projects on it](#projects-on-it).
@@ -205,7 +205,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 - `Section` is the base of the seven sections: `OpeningSection`, `ProjectsSection`, `SkillsSection`, `AboutSection`, `ProcessSection`, `QuestionsSection`, `ContactSection`.
 - `ProjectCard` is one box. `ProjectDialog` is the popup, one `<dialog>` refilled per project.
-- `Gallery` (large picture and thumbnails), `Clip` (a looping recording), `LinkRow`, `Cover` (a game's drawing), `ClosedSign`, `RotatingTagline`, `Icon`, `Dom`.
+- `Gallery` (large picture and thumbnails), `Clip` (a looping recording), `PauseButton` (pauses everything that `PlaybackGate` governs), `LinkRow`, `Cover` (a game's drawing), `ClosedSign`, `RotatingTagline`, `Icon`, `Dom`.
 
 **`motion/`**
 
@@ -221,9 +221,9 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 **`scenes/`**
 
-- `CanvasScene` is the base of the drawings: `TowerCover`, `SightCover` (with its `RoomMap`) `CaveCover`, `PopupCover` and `BoardCover`. `SeededRandom` makes the games' rooms and walls come out the same on every visit.
+- `CanvasScene` is the base of the drawings: `TowerCover`, `CaveCover`, `PopupCover` and `BoardCover`. `SeededRandom` makes the cave's walls come out the same on every visit.
 - `DemoScene` is the base of the small scenes: `WebsiteScene`, `ExtensionScene`, `AppScene`, `GameScene`.
-- `PlaybackGate` decides when a drawing, scene or recording may move.
+- `PlaybackGate` decides when a drawing, scene or recording may move, and holds the visitor's own pause for all of them.
 
 **`circle/`**: `DotCircle`, `SphereGeometry`, `DotSprite`, `Colour`.
 
@@ -238,7 +238,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 | `clients.test.ts` | The page with `takingClients` on and off |
 | `images.test.ts` | Every project has a drawing or two pictures, and each listed picture exists |
 | `dialog.test.ts` | The popup |
-| `clip.test.ts` | When recordings play and stop, on the box and in the popup |
+| `clip.test.ts` | When recordings play, pause and stop, on the box and in the popup |
 | `motion.test.ts` | The scroll and entrance motion (`motionFakes.ts` stands in for the device) |
 | `map.test.ts` | Where places are and where moves lead |
 | `mapMode.test.ts` | Moving around the map |

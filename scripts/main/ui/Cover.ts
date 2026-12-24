@@ -3,13 +3,12 @@ import { BoardCover } from '../scenes/BoardCover'
 import type { CanvasScene } from '../scenes/CanvasScene'
 import { CaveCover } from '../scenes/CaveCover'
 import { PopupCover } from '../scenes/PopupCover'
-import { SightCover } from '../scenes/SightCover'
 import { TowerCover } from '../scenes/TowerCover'
 import { Dom } from './Dom'
 
 /** A project's drawn cover: a canvas and the scene that moves on it. It moves only while started. */
 export class Cover {
-    private static readonly SCENES = { tower: TowerCover, sight: SightCover, cave: CaveCover, popup: PopupCover, board: BoardCover } as const
+    private static readonly SCENES = { tower: TowerCover, cave: CaveCover, popup: PopupCover, board: BoardCover } as const
 
     readonly element: HTMLCanvasElement
     private readonly scene: CanvasScene

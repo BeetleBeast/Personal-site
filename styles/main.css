@@ -223,6 +223,46 @@ h1 {
     font-size: 0.85rem;
 }
 
+/* Pauses what moves; beside the headings of the two sections with moving boxes, and on a large picture. */
+
+.pause-button {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.pause-button:hover {
+    border-color: var(--muted);
+}
+
+.pause-button[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pause-button {
+        display: none;
+    }
+}
+
+#projects,
+#skills {
+    position: relative;
+}
+
+:is(#projects, #skills) > .pause-button {
+    top: calc(var(--space) + 0.25rem);
+    right: var(--gutter);
+}
+
 /* Projects */
 
 #projects {
@@ -743,6 +783,15 @@ canvas.cover {
 #project-dialog :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+.gallery-stage {
+    position: relative;
+}
+
+.gallery-stage > .pause-button {
+    right: 0.5rem;
+    bottom: 0.5rem;
 }
 
 .gallery-frame {

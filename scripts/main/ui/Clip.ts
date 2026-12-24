@@ -31,7 +31,11 @@ export class Clip {
             element.setAttribute('aria-hidden', 'true')
         }
         this.element = element
-        this.gate = new PlaybackGate(element, () => this.update())
+        this.gate = new PlaybackGate(element, motionChanged => {
+            this.update()
+            // A paused video keeps its last frame, which may be a dark one: loading it again brings the picture back.
+            if (motionChanged && !this.gate.motionAllowed) element.load()
+        })
     }
 
     start(): void {
