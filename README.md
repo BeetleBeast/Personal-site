@@ -11,7 +11,7 @@ The source of my personal site, live at **[beetlebeast.eu](https://beetlebeast.e
 - [Change what the page says](#change-what-the-page-says)
 - [Head tags, link preview and icons](#head-tags-link-preview-and-icons)
 - [Add a project](#add-a-project)
-- [Add a drawing for a game](#add-a-drawing-for-a-game)
+- [Add a drawing](#add-a-drawing)
 - [Add a demo scene](#add-a-demo-scene)
 - [How it is put together](#how-it-is-put-together)
 - [Tests](#tests)
@@ -49,8 +49,8 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 
 | Project | What it is | Shown with | Links on the page |
 |---|---|---|---|
-| Hermidata | Browser extension for Chrome and Firefox | Pictures | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
-| TaskTracker | Self-hosted web and Android app | Pictures | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
+| Hermidata | Browser extension for Chrome and Firefox | Drawing of its popup on the box; recordings and pictures when opened | [Website](https://hermidata.beetlebeast.eu/), [Chrome](https://chromewebstore.google.com/detail/hermidata/pdamdoiakmlbfeaiiebcjbpcmhhejfhg), [Firefox](https://addons.mozilla.org/firefox/addon/hermidata/), [GitHub](https://github.com/BeetleBeast/Hermidata) |
+| TaskTracker | Self-hosted web and Android app | Drawing of a board on the box; recordings and pictures when opened | [GitHub](https://github.com/BeetleBeast/TaskTracker) |
 | Gatch Tower | Story game | Drawing of a tower | [GitHub](https://github.com/BeetleBeast/Gatch_Tower) |
 | Umbrik | Stealth heist game | Recordings of the game and pictures | None, it is private |
 | Marik | Exploration game | Drawing of a cave | None, it is private |
@@ -59,9 +59,9 @@ Drawings and scenes only move while they are on screen, in a visible tab and not
 
 - **TypeScript** and **Vite**, as a static page. There is no server, database or UI framework.
 - **GSAP**, with ScrollTrigger and SplitText, for the scroll motion and the small scenes.
-- **Canvas** for the dot sphere and the two game drawings; HTML, CSS and SVG for the scenes.
+- **Canvas** for the dot sphere and the drawings; HTML, CSS and SVG for the scenes.
 - **Vitest** with happy-dom for the tests.
-- **playwright-core**, only to take project screenshots.
+- **playwright-core** and **ffmpeg**, only to take project screenshots and recordings.
 
 ## Run it
 
@@ -80,8 +80,15 @@ npm run dev
 | `npm run build` | Check the types and build the page into `dist/` |
 | `npm run preview` | Serve the built page from `dist/` |
 | `npm run shots -- tasktracker <web url> <phone url>` | Retake the TaskTracker pictures from a running copy of it |
+| `npm run clips -- tasktracker <web url>` | Record the TaskTracker clips from a running copy of it |
+| `npm run clips -- hermidata <extension folder>` | Record the Hermidata clips from a built copy of the extension |
 
-`npm run shots` uses the installed Microsoft Edge. It writes four slides (1280×800) into `public/projects/tasktracker/`, replacing what is there; their headlines are in `tools/screenshots.mjs`. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+`npm run shots` uses the installed Microsoft Edge. It writes two slides, `task` and `phone`, (1280×800) into `public/projects/tasktracker/`, replacing what is there; their headlines are in `tools/screenshots.mjs`. Requests to TaskTracker's API are answered from `tools/tasktracker-fixtures.json`, so no real data is used. TaskTracker is the only project it has steps for.
+
+`npm run clips` films the apps in stages. It takes stills of the real app at every step, with browser zoom so the text is large and the whole page still fits, then lights up what is pressed and fades to the next step. There is no mouse pointer. Each clip becomes a silent 1280×800 MP4 loop with its first frame as a JPEG next to it, in `public/projects/<slug>/`: `board-clip` and `week-clip` for TaskTracker, `save-clip`, `library-clip` and `reading-clip` for Hermidata. It needs `ffmpeg` on the PATH and the installed Microsoft Edge. The steps of each clip are in `tools/clips/`, and `stage.mjs` there does the drawing.
+
+- **TaskTracker** uses the same web address and fixtures as the pictures above, so no real data is used.
+- **Hermidata** loads the extension folder (its repo root, with `manifest.json` and a built `dist/`, so run `npm run build` there first) into a fresh Edge profile and writes a made-up library into it first: fictional titles with drawn covers, from `tools/hermidata-seed.mjs`. Your own library is never touched. The popup is the real one, shown over a made-up chapter page. A window opens while it films.
 
 The two addresses are dev servers started in TaskTracker's `TaskTracker.Web` folder (the API is not needed), here in PowerShell, each in its own terminal:
 
@@ -141,12 +148,12 @@ No command makes these two PNGs, so remake them by hand when their source change
 1. Add its slug to `Slug` in `scripts/content/types.ts`.
 2. Give it pictures or a drawing:
    - **Pictures:** at least two, 1280×800, in `public/projects/<slug>/`. A picture can also get a `video`: a short silent looping MP4 of the same size, with its first frame as the picture. It plays on the box and in the large frame, and with motion off the picture stays.
-   - **Drawing:** set `cover` to `'tower'`, `'sight'` or `'cave'`, or [add a new one](#add-a-drawing-for-a-game), and leave `images: []`.
+   - **Drawing:** set `cover` to `'tower'`, `'sight'`, `'cave'`, `'popup'` or `'board'`, or [add a new one](#add-a-drawing). It moves on the box. With `images: []` it is also shown when the project is opened; otherwise the pictures are.
 3. Add an entry to `scripts/content/projects.ts`: `slug`, `name`, `kind`, `colour` (`#rrggbb`), `blurb`, `features` (at least four), `builtWith`, `images` with alt text, and `links`. A private project gets `links: []`. The order of the list is the order of the boxes, and the first picture is the one on the box.
 4. In `tests/render.test.ts`, add the slug to the expected list of boxes, and to the private list if it is private.
 5. Add it to the table under [Projects on it](#projects-on-it).
 
-## Add a drawing for a game
+## Add a drawing
 
 1. Add a name to `CoverKind` in `scripts/content/types.ts`.
 2. In `scripts/main/scenes/`, write a class that extends `CanvasScene`. Give it a `static readonly LABEL` (what a screen reader hears) and a `paint(ctx, width, height, timeMs)` that draws the whole picture for that moment. With motion off, the frame at `CanvasScene.STILL` is shown.
@@ -187,7 +194,7 @@ styles/
   map.css               The wide screen's map
 public/                 Copied as is: icons, link preview picture and project pictures
 tests/                  Vitest tests
-tools/                  The screenshot script and its sample data
+tools/                  The screenshot and recording scripts and their sample data
 docs/                   The picture at the top of this file
 .github/workflows/      Publishing
 ```
@@ -214,7 +221,7 @@ Behaviour lives in classes; content stays plain data. `App` builds the page from
 
 **`scenes/`**
 
-- `CanvasScene` is the base of the drawings: `TowerCover`, `SightCover` (with its `RoomMap`) and `CaveCover`. `SeededRandom` makes their rooms and walls come out the same on every visit.
+- `CanvasScene` is the base of the drawings: `TowerCover`, `SightCover` (with its `RoomMap`) `CaveCover`, `PopupCover` and `BoardCover`. `SeededRandom` makes the games' rooms and walls come out the same on every visit.
 - `DemoScene` is the base of the small scenes: `WebsiteScene`, `ExtensionScene`, `AppScene`, `GameScene`.
 - `PlaybackGate` decides when a drawing, scene or recording may move.
 

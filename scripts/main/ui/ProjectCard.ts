@@ -5,7 +5,7 @@ import { Dom } from './Dom'
 import { Icon } from './Icon'
 
 /**
- * One box in the project row: a picture, a recording or a game's drawn cover, and a name,
+ * One box in the project row: a picture, a recording or a drawn cover, and a name,
  * opening the project when pressed.
  */
 export class ProjectCard {

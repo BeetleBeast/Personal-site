@@ -8,7 +8,7 @@ import { LinkRow } from './LinkRow'
 export class ProjectView {
     /** What a project is shown with: a game's drawn cover alone, or its pictures. Whoever shows it starts and stops it. */
     static pictures(project: Project): Cover | Gallery {
-        return project.cover ? new Cover(project.cover, true) : new Gallery(project.images)
+        return project.cover && project.images.length === 0 ? new Cover(project.cover, true) : new Gallery(project.images)
     }
 
     static build(project: Project, pictures: Cover | Gallery, titleId: string): HTMLElement {
